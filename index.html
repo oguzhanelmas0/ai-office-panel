@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tihPDrMVr5lVR+ILH4NkDocjoUqE+jz+Y+fY2IyFb8I=' 'sha256-gwsUluso8MPnCVrhF0JVWFZvcnKmHRiQZhJyH+cbqW0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI OFFICE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="aioffice-token" content="">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI OFFICE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23175c5f'/%3E%3Cpath d='M16 4v5' stroke='%23ffd166' stroke-width='2'/%3E%3Crect x='6' y='9' width='20' height='16' rx='5' fill='%23fff'/%3E%3Crect x='11' y='14' width='3' height='6' rx='1.5' fill='%23175c5f'/%3E%3Crect x='18' y='14' width='3' height='6' rx='1.5' fill='%23175c5f'/%3E%3C/svg%3E">
+<style>:root {
+  color-scheme: light dark;
+  --page: #fff; --soft: #f3f5f3; --ink: #15201f; --ink-2: #586664; --line: #e0e5e2;
+  --brand: #175c5f; --on-brand: #fff; --tint: #dcebea;
+  --wall: #1f6f72; --wall-2: #1a5f62; --floor: #d9a26c; --on-wall: #fff; --on-wall-2: #cfe6e4;
+  --lamp: #ffd166; --wood: #e9bd8b; --wood-2: #c98d57;
+  --good: #1c8a4b; --warning: #d99000; --critical: #cf3a35;
+  --good-t: #dff3e6; --warning-t: #fdf0cf; --critical-t: #fbe0de;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121716; --soft: #1b2221; --ink: #edf2f0; --ink-2: #a0adaa; --line: #2c3634;
+    --brand: #6cc3c1; --on-brand: #0c1d1d; --tint: #1f3a3a;
+    --wall: #164548; --wall-2: #113639; --floor: #7a5432; --on-wall: #f2f8f7; --on-wall-2: #a9c9c7;
+    --wood: #b98955; --wood-2: #8f6239;
+    --good: #4fc07e; --warning: #f0b43c; --critical: #f0716b;
+    --good-t: #18392a; --warning-t: #41331a; --critical-t: #472523;
+  }
+}
+/* Lights out while the office is closed. */
+body.shut { --wall: #2b4a4e; --wall-2: #223d41; --floor: #9b7552; --wood: #b7946f; --wood-2: #96714e; }
+@media (prefers-color-scheme: dark) { body.shut { --wall: #1b2d30; --wall-2: #152427; --floor: #4d3826; --wood: #7d6146; --wood-2: #604731; } }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, p, ul { margin: 0; }
+h1 { font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -.015em; }
+h2 { font-size: 19px; line-height: 1.3; font-weight: 650; margin: 32px 0 12px; }
+h2 a { font-size: 15px; font-weight: 500; margin-left: 10px; }
+h3 { font-size: 18px; line-height: 1.3; font-weight: 650; }
+a { color: var(--brand); }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.defs { position: absolute; width: 0; height: 0; }
+.muted { color: var(--ink-2); }
+.small { font-size: 14px; }
+.num { font-variant-numeric: tabular-nums; }
+
+button, input, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 44px; padding: 8px 18px; border-radius: 22px; border: 1px solid var(--line);
+  background: var(--page); font-size: 15px; font-weight: 550; cursor: pointer; white-space: nowrap;
+}
+button:hover { background: var(--soft); }
+button:disabled { opacity: .55; cursor: default; }
+button.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+button.danger { background: var(--critical-t); border-color: transparent; color: var(--ink); }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; box-shadow: 0 0 0 2px var(--brand); }
+
+/* -- frame ------------------------------------------------------------------- */
+.app { height: 100%; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
+nav { background: var(--soft); padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 18px; font-size: 17px; letter-spacing: .01em; }
+.mark { width: 32px; height: 32px; stroke: var(--lamp); }
+.mark rect { fill: var(--brand); stroke: none; } .mark .eye { fill: var(--soft); }
+nav a {
+  display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 12px; border-radius: 12px;
+  color: var(--ink); text-decoration: none; font-weight: 550; position: relative;
+}
+nav a svg { width: 22px; height: 22px; flex: none; color: var(--ink-2); }
+nav a:hover { background: var(--line); }
+nav a[aria-current] { background: var(--brand); color: var(--on-brand); }
+nav a[aria-current] svg { color: inherit; }
+nav i { font-style: normal; font-size: 13px; line-height: 22px; min-width: 22px; padding: 0 6px; text-align: center;
+  border-radius: 11px; margin-left: auto; background: var(--lamp); color: #2b2100; }
+#fresh { margin-top: auto; padding: 10px 12px 0; font-size: 13px; color: var(--ink-2); }
+main { overflow-y: auto; overscroll-behavior: contain; }
+.page { max-width: 1080px; margin: 0 auto; padding: 28px 28px 56px; }
+#v-home .page { padding-top: 0; }
+#banner { background: var(--critical-t); padding: 12px 28px; }
+
+/* -- the office -------------------------------------------------------------- */
+.hero { background: var(--wall); color: var(--on-wall); padding: 28px 28px 20px; }
+.hero > * { max-width: 1024px; margin-inline: auto; }
+.say { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; }
+.words { flex: 1 1 300px; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 44px); text-wrap: balance; }
+#sub { color: var(--on-wall-2); font-size: 17px; margin-top: 6px; }
+.switches { display: flex; gap: 10px; }
+button.light { background: var(--lamp); border-color: var(--lamp); color: #2b2100; }
+button.light:hover { background: #ffdd8c; }
+button.ghost { background: transparent; border-color: var(--on-wall-2); color: var(--on-wall); }
+button.ghost:hover { background: var(--wall-2); }
+.ask { display: flex; align-items: flex-end; gap: 8px; padding: 7px; border-radius: 28px; border: 1px solid var(--line); background: var(--page); color: var(--ink); }
+.ask.onwall { border-color: transparent; margin-top: 22px; }
+.ask:focus-within { outline: 3px solid var(--lamp); }
+.ask textarea { flex: 1; border: 0; background: none; outline: none; box-shadow: none; resize: none; padding: 9px 4px 9px 14px; height: 44px; max-height: 180px; font-size: 17px; line-height: 26px; }
+.ask textarea::placeholder { color: var(--ink-2); opacity: 1; }
+button.round { width: 44px; padding: 0; flex: none; background: var(--brand); border-color: var(--brand); color: var(--on-brand); display: grid; place-items: center; }
+.round svg { width: 22px; height: 22px; }
+.ask { flex-wrap: wrap; }
+.ask textarea { flex: 1 1 120px; padding-left: 4px; }
+.attached { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 6px 0; }
+.attached:empty { display: none; }
+.file { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 2px 2px 12px; border-radius: 16px; background: var(--tint); font-size: 14px; }
+.file.critical { background: var(--critical-t); } .file .clip { -webkit-line-clamp: 1; overflow-wrap: anywhere; } .file i { color: var(--ink-2); font-style: normal; }
+.file button { min-height: 32px; width: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; flex: none; } .file svg { width: 14px; height: 14px; }
+.clip-on { width: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); display: grid; place-items: center; flex: none; } .clip-on svg { width: 22px; height: 22px; }
+.ask.over, .hand-in.over .drop { outline: 3px dashed var(--lamp); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips button { min-height: 40px; padding: 6px 14px; font-size: 14px; font-weight: 500; white-space: normal; text-align: left; }
+.hero .chips button { background: var(--wall-2); border-color: transparent; color: var(--on-wall); }
+.hero .chips button:hover { background: var(--floor); color: #20140a; }
+
+.desks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: linear-gradient(var(--wall), var(--wall)); }
+.worker { display: flex; flex-direction: column; color: inherit; text-decoration: none; background: var(--page); }
+.scene { background: linear-gradient(to top, var(--floor) 26px, var(--wall-2) 26px 31px, var(--wall) 31px); padding: 8px 10px 0; display: flex; justify-content: center; }
+.desk { width: 100%; max-width: 290px; display: block; margin-bottom: 6px; }
+.about { padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.worker + .worker .about { border-left: 1px solid var(--line); }
+.desk * { stroke: none; }
+.shade { fill: #000; opacity: .16; }
+.chair { fill: #0d3436; }
+.top { fill: var(--wood); } .front { fill: var(--wood-2); }
+.neck { fill: #8fa3a3; } .visor { fill: #12292b; } .eyes { fill: #9ff0e2; }
+.lids { stroke: #7fa7a3 !important; stroke-width: 2.5; fill: none; display: none; }
+.desk .mast { stroke: #8fa3a3; stroke-width: 3; } .tip { fill: #8fa3a3; }
+.laptop path { fill: #dfe7e6; } .laptop circle { fill: #9fb2b0; }
+.lamp .arm { stroke: #12292b; stroke-width: 4; fill: none; } .hood { fill: #12292b; }
+.beam { fill: var(--lamp); opacity: 0; }
+.head { display: none; }
+.is-claude .h-claude, .is-codex .h-codex, .is-antigravity .h-antigravity { display: block; }
+.is-claude { --bot: #e0855f; --bot-2: #c56a45; } .is-codex { --bot: #eef1ec; --bot-2: #c8d1cb; } .is-antigravity { --bot: #78aef2; --bot-2: #5489d1; }
+.head, .hand { fill: var(--bot); } .body { fill: var(--bot-2); }
+[class^="p-"] { display: none; }
+.is-claude .p-claude, .is-codex .p-codex, .is-antigravity .p-antigravity { display: block; }
+.mug { fill: #fff; } .desk .mugear { stroke: #fff; stroke-width: 3; }
+.b1 { fill: #cf5b4c; } .b2 { fill: #f3e6cc; } .b3 { fill: #5f8fc9; }
+.leaf { fill: #57a86b; } .pot { fill: #f3e6cc; }
+.zzz { fill: var(--on-wall-2); font-size: 17px; font-weight: 700; display: none; } .zzz.big { font-size: 25px; }
+.bubble { display: none; } .bubble path { fill: #fff; } .bubble circle { fill: #175c5f; }
+.on .beam { opacity: .34; } .on .hood { fill: var(--lamp); } .on .tip { fill: var(--lamp); }
+.asleep .eyes { display: none; } .asleep .lids, .asleep .zzz { display: block; }
+.asleep .bot { transform: translateY(7px); }
+.busy .bubble { display: block; } .busy .laptop circle { fill: #2fb7a6; }
+@media (prefers-reduced-motion: no-preference) {
+  .busy .hand { animation: type .36s ease-in-out infinite alternate; } .busy .hand.right { animation-delay: -.18s; }
+  .busy .bubble circle { animation: dots 1.2s infinite; } .busy .bubble circle:nth-of-type(2) { animation-delay: .2s; } .busy .bubble circle:nth-of-type(3) { animation-delay: .4s; }
+  .live { animation: dots 1.6s infinite; }
+}
+@keyframes type { to { transform: translateY(-5px); } }
+@keyframes dots { 50% { opacity: .3; } }
+
+/* -- pieces ------------------------------------------------------------------ */
+.head-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; margin-bottom: 6px; }
+.state { font-weight: 550; display: flex; gap: 8px; align-items: center; }
+.pip { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--soft); color: var(--ink-2); }
+.pip svg { width: 15px; height: 15px; stroke-width: 3; }
+.pip.good { background: var(--good-t); color: var(--good); }
+.pip.warning { background: var(--warning-t); color: var(--warning); }
+.pip.critical { background: var(--critical-t); color: var(--critical); }
+.pip.busy { background: var(--brand); color: var(--on-brand); }
+.pip b { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.meter .line { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.meter .line b { margin-left: auto; font-size: 16px; font-weight: 650; }
+.track { height: 10px; border-radius: 5px; background: var(--tint); margin: 5px 0 4px; overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 5px; background: var(--brand); }
+.track.warning { background: var(--warning-t); } .track.warning i { background: var(--warning); }
+.track.critical { background: var(--critical-t); } .track.critical i { background: var(--critical); }
+.meter .note { font-size: 13px; color: var(--ink-2); }
+.meters { display: grid; gap: 22px 36px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.two { display: grid; gap: 0 44px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); margin-top: 20px; }
+.card { background: var(--soft); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.card button, .item button { flex: none; }
+.card .foot { margin-top: auto; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+h1 + .chips, h1 + #devices, h1 + #results { margin-top: 18px; }
+h2 + .cards { margin-top: 0; }
+.cards.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.ais { display: grid; gap: 10px; }
+.ais > div { display: flex; gap: 10px; align-items: flex-start; }
+.ais .txt { overflow-wrap: anywhere; }
+.ais b { font-weight: 600; }
+.head-row.left { justify-content: flex-start; align-items: center; margin: 0; }
+.head-row.left .muted { margin-left: auto; }
+.ais .txt span { display: block; font-size: 14px; color: var(--ink-2); }
+.wrong { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--warning-t); font-size: 14px; list-style: none; display: grid; gap: 4px; }
+a.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px; font-weight: 550; text-decoration: none; color: inherit; flex: none; }
+.list { border-top: 1px solid var(--line); }
+.item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; white-space: normal; font-weight: 400; font-size: 16px; }
+button.item:hover { background: var(--soft); }
+.item .txt { flex: 1; overflow-wrap: anywhere; }
+.item .txt b { font-weight: 550; display: block; }
+.item .txt span { font-size: 14px; color: var(--ink-2); display: block; }
+.item .txt span span { display: inline; }
+.item .end { font-size: 14px; color: var(--ink-2); text-align: right; flex: none; }
+.item > svg { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
+.clip { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.empty { background: var(--soft); border-radius: 18px; padding: 20px; color: var(--ink-2); }
+.empty b { color: var(--ink); display: block; font-weight: 600; }
+.ext { font-size: 11px; font-weight: 700; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--tint); color: var(--ink); flex: none; }
+#attention { display: grid; gap: 10px; }
+#attention:not(:empty) { padding-top: 24px; }
+.alert { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; border-radius: 16px; padding: 12px 16px; background: var(--warning-t); }
+.alert.critical { background: var(--critical-t); }
+.alert .txt { flex: 1 1 260px; overflow-wrap: anywhere; }
+.alert .txt b { display: block; font-weight: 600; }
+.alert .pip { background: var(--page); }
+.alert button { background: var(--page); border-color: transparent; }
+#jobs { display: grid; gap: 12px; } #jobs:not(:empty) { padding-top: 24px; }
+.job { display: flex; gap: 18px; padding: 20px; border-radius: 18px; background: var(--tint); }
+.job-mark { width: 48px; height: 48px; border-radius: 14px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; flex: none; } .job-mark svg { width: 26px; height: 26px; }
+.job .txt { flex: 1; display: grid; gap: 8px; } .job h3 { overflow-wrap: anywhere; }
+.quote { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--page); overflow-wrap: anywhere; } .quote span { flex: 1; } .quote button { flex: none; }
+.job .actions, .actions.left { justify-content: flex-start; margin-top: 6px; } .actions.left { margin-top: 18px; }
+.job a.button { background: var(--page); }
+.gallery { display: grid; gap: 22px 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.gallery h3 { font-size: 16px; margin-top: 10px; }
+.shot { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; border-radius: 16px; background: var(--soft); color: var(--ink-2); }
+.shot img { width: 100%; height: 100%; object-fit: contain; background: #fff; } .shot svg { width: 40px; height: 40px; }
+.item .track { margin: 8px 0 2px; height: 8px; max-width: 340px; }
+.back { margin-top: 10px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+.seg button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+input[type="search"] { width: 100%; max-width: 420px; min-height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--line); background: var(--page); margin: 18px 0; -webkit-appearance: none; }
+.totals { display: flex; flex-wrap: wrap; gap: 18px 44px; margin-top: 26px; }
+.totals b { display: block; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+details summary { cursor: pointer; min-height: 32px; font-size: 15px; font-weight: 550; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 ui-monospace, Menlo, monospace; }
+code { font: .9em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+
+/* -- conversation ------------------------------------------------------------ */
+#v-chat { height: 100%; display: flex; flex-direction: column; }
+#log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 28px max(20px, calc((100% - 780px) / 2)); display: flex; flex-direction: column; gap: 14px; }
+#log:focus-visible { outline-offset: -3px; box-shadow: none; }
+.dock { padding: 8px max(20px, calc((100% - 780px) / 2)) 14px; }
+.hint { font-size: 13px; color: var(--ink-2); text-align: center; margin-top: 8px; }
+.msg { max-width: 86%; padding: 12px 16px; border-radius: 20px 20px 20px 6px; background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; align-self: flex-start; }
+.msg.user { align-self: flex-end; background: var(--brand); color: var(--on-brand); border-radius: 20px 20px 6px 20px; }
+.msg time { display: block; font-size: 13px; opacity: .75; margin-top: 4px; }
+.msg details { margin-top: 8px; font-size: 14px; }
+.pending { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.hello { margin: auto; max-width: 560px; text-align: center; }
+.hello p { color: var(--ink-2); margin-top: 8px; } .hello .chips { justify-content: center; margin-top: 20px; }
+
+/* -- dialogs ----------------------------------------------------------------- */
+dialog { border: 0; color: var(--ink); background: var(--page); padding: 24px; }
+dialog::backdrop { background: #0a1a1a99; }
+#confirm, #deliver { border-radius: 22px; width: min(420px, calc(100% - 32px)); }
+#deliver { width: min(520px, calc(100% - 32px)); } #deliver h2 { margin: 0; }
+.hand-in { display: grid; gap: 14px; } .hand-in .attached { padding: 0; }
+.hand-in .drop { width: 100%; min-height: 84px; border: 2px dashed var(--line); border-radius: 16px; display: flex; justify-content: center; gap: 10px; align-items: center; }
+.hand-in textarea { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--page); color: inherit; font: inherit; resize: vertical; } .hand-in .actions { margin-top: 0; }
+#confirm h2 { margin: 0 0 8px; } .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+#confirm .danger { background: var(--critical); color: #fff; }
+@media (prefers-color-scheme: dark) { #confirm .danger { color: #2a0b0a; } }
+#sheet { margin: 0 0 0 auto; height: 100%; max-height: none; width: min(560px, 100%); max-width: none; overflow-y: auto; overscroll-behavior: contain; }
+.sheet-top { display: flex; gap: 12px; align-items: flex-start; }
+.sheet-top h2 { flex: 1; margin: 6px 0 0; font-size: 22px; overflow-wrap: anywhere; }
+.sheet-top button { width: 44px; padding: 0; display: grid; place-items: center; flex: none; } .sheet-top svg { width: 20px; height: 20px; }
+#sheet h3 { margin: 26px 0 8px; font-size: 17px; }
+#sheet .state { margin-top: 10px; }
+#sheet details { margin-top: 14px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 18px 0 0; }
+.facts dt { color: var(--ink-2); } .facts dd { margin: 0; overflow-wrap: anywhere; }
+.box { border-radius: 14px; padding: 14px 16px; background: var(--soft); margin-top: 16px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.box.critical { background: var(--critical-t); } .box.warning { background: var(--warning-t); }
+.box button { margin-top: 12px; background: var(--page); }
+.step { display: flex; gap: 12px; padding: 8px 0; }
+.step > div { flex: 1; overflow-wrap: anywhere; }
+#toasts:popover-open { position: fixed; inset: auto auto 104px 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: max-content; max-width: calc(100% - 32px); z-index: 5; }
+.toast { background: var(--ink); color: var(--page); border-radius: 22px; padding: 11px 20px; }
+
+#page { width: min(1100px, 100%); height: 100%; max-width: none; max-height: none; padding: 16px 0 0; border-radius: 0; }
+#page[open] { display: flex; flex-direction: column; gap: 12px; } #page .sheet-top { padding: 0 20px; } #page h2 { font-size: 18px; }
+.frame { flex: 1; min-height: 0; } .frame iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+.pairing { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; } .pairing .txt { flex: 1 1 280px; display: grid; gap: 12px; justify-items: start; }
+.pairing img { width: 240px; height: 240px; border-radius: 18px; background: #fff; padding: 14px; image-rendering: pixelated; }
+
+/* -- in the Mac app: the window has no title bar of its own -------------------- */
+.in-app nav { padding-top: 48px; }
+.in-app { user-select: none; -webkit-user-select: none; cursor: default; }
+.in-app :is(.msg, .box, pre, code, .quote, textarea, input, #sheet) { user-select: text; -webkit-user-select: text; }
+
+/* -- narrower ---------------------------------------------------------------- */
+nav a em { font-style: normal; }
+@media (max-width: 1000px) {
+  .app { grid-template-columns: 92px minmax(0, 1fr); }
+  nav { padding: 16px 8px; }
+  .brand { justify-content: center; padding: 0 0 12px; } .brand b { display: none; }
+  nav a { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 2px; min-height: 60px; font-size: 13px; }
+  nav i { position: absolute; top: 4px; right: 12px; margin: 0; }
+  #fresh { text-align: center; padding-inline: 0; }
+  .about { padding-inline: 16px; }
+}
+@media (max-width: 640px) {
+  nav a em { display: none; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  nav { order: 2; flex-direction: row; gap: 0; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .brand, #fresh { display: none; }
+  nav a { flex: 1; font-size: 11px; font-weight: 500; min-height: 52px; padding: 4px 0; } nav i { right: 4px; top: 0; }
+  .page { padding: 22px 16px 40px; } .hero { padding: 22px 16px 16px; } #banner { padding-inline: 16px; }
+  .desks { grid-template-columns: minmax(0, 1fr); }
+  .worker { flex-direction: row; } .scene { flex: 0 0 38%; align-items: flex-end; padding-inline: 4px; }
+  .worker + .worker .about { border-left: 0; border-top: 1px solid var(--line); }
+  .about { padding: 14px 16px; } .msg { max-width: 94%; }
+  #toasts:popover-open { bottom: 176px; }
+  .reveal { display: none; }
+  .in-app nav { padding-top: 4px; } .in-app .hero { padding-top: 40px; } .in-app .page, .in-app #log { padding-top: 40px; }
+  .job { flex-direction: column; gap: 12px; padding: 16px; } .quote { flex-direction: column; align-items: stretch; padding: 12px; }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+}
+/* Only on the tablet. */
+#pairing { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: var(--wall); overflow-y: auto; }
+.pair-card { width: min(480px, 100%); padding: 32px 28px; border-radius: 26px; background: var(--page); display: grid; gap: 16px; }
+.pair-card .mark { width: 72px; height: 72px; }
+.pair-card form { display: flex; flex-wrap: wrap; gap: 10px; }
+.pair-card input { flex: 1 1 200px; min-height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--line); background: var(--page); }
+.pair-card ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.pair-card .plain { list-style: none; margin-top: 8px; }
+.remote body { padding-top: env(safe-area-inset-top); background: var(--wall); }
+.remote .app { background: var(--page); }
+.remote nav { padding-left: max(12px, env(safe-area-inset-left)); }
+</style>
+</head>
+<body>
+<div id="pairing" hidden>
+  <div class="pair-card">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6"/><rect x="5" y="9" width="22" height="17" rx="6"/><rect class="eye" x="10.500" y="14" width="3.500" height="7" rx="1.700"/><rect class="eye" x="18" y="14" width="3.500" height="7" rx="1.700"/></svg>
+    <h1>AI OFFICE</h1>
+    <p id="pair-text">Bu cihaz henüz ofise bağlı değil. Mac’teki AI OFFICE uygulamasında Bilgisayarlar bölümünü açın, “iPad veya telefon bağla” deyip çıkan kodu bu cihazın kamerasıyla okutun.</p>
+    <ol id="install" hidden>
+      <li>Safari’de <b>Paylaş</b> düğmesine dokunun.</li>
+      <li><b>Ana Ekrana Ekle</b> seçeneğini seçin.</li>
+      <li>Bundan sonra ana ekrandaki <b>AI OFFICE</b> simgesinden açın.</li>
+      <li class="plain"><button type="button" id="pair-browser">Şimdilik tarayıcıda aç</button></li>
+    </ol>
+    <form><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Bağlantı adresini yapıştırın" aria-label="Bağlantı adresi"><button class="primary" type="submit">Bağla</button></form>
+  </div>
+</div>
+
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3v4M6 7h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM9 12v2M15 12v2"/></symbol>
+  <symbol id="i-files" viewBox="0 0 24 24"><path d="M4 18V6a1 1 0 0 1 1-1h5l2 3h7a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.6-3.600 3.400-5 7-5s6.400 1.400 7 5"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><path d="M6 5h12a1 1 0 0 1 1 1v9H5V6a1 1 0 0 1 1-1zM3 19h18"/></symbol>
+  <symbol id="i-attach" viewBox="0 0 24 24"><path d="M19 11l-7.500 7.500a4.500 4.500 0 0 1-6.400-6.400L13 4.200a3 3 0 0 1 4.300 4.300l-7.900 7.900a1.500 1.500 0 0 1-2.100-2.100L14 7.500"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4M8 9l2 2-2 2M12.500 13H16"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 4v8M7 7a7 7 0 1 0 10 0"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 5v9M12 18.500v.1"/></symbol>
+  <symbol id="i-wait" viewBox="0 0 24 24"><path d="M11 6v7l4 2"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M7 12h10"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<template id="desk">
+  <svg class="desk" viewBox="0 0 260 176" aria-hidden="true">
+    <ellipse class="shade" cx="130" cy="167" rx="122" ry="6"/>
+    <rect class="chair" x="88" y="66" width="84" height="66" rx="16"/>
+    <polygon class="beam" points="205,64 229,64 252,122 176,122"/>
+    <g class="bot">
+      <path class="body" d="M96 126v-16a18 18 0 0 1 18-18h32a18 18 0 0 1 18 18v16z"/>
+      <rect class="neck" x="121" y="82" width="18" height="12"/>
+      <path class="mast" d="M130 30V18"/><circle class="tip" cx="130" cy="15" r="5"/>
+      <g class="head h-claude"><rect x="90" y="30" width="80" height="56" rx="15"/></g>
+      <g class="head h-codex"><path d="M106 30h48l18 28-18 28h-48L88 58z"/></g>
+      <g class="head h-antigravity"><circle cx="130" cy="57" r="32"/></g>
+      <rect class="visor" x="103" y="45" width="54" height="26" rx="11"/>
+      <g class="eyes"><rect x="115" y="52" width="7" height="12" rx="3.500"/><rect x="138" y="52" width="7" height="12" rx="3.500"/></g>
+      <path class="lids" d="M113 59q5 4 10 0M137 59q5 4 10 0"/>
+    </g>
+    <text class="zzz" x="180" y="40">z</text><text class="zzz big" x="190" y="26">z</text>
+    <rect class="front" x="26" y="130" width="208" height="36"/>
+    <rect class="top" x="12" y="122" width="236" height="10" rx="2"/>
+    <g class="laptop"><path d="M101 94h58a4 4 0 0 1 4 4v24H97V98a4 4 0 0 1 4-4z"/><circle cx="130" cy="108" r="4"/></g>
+    <circle class="hand left" cx="92" cy="118" r="7"/><circle class="hand right" cx="168" cy="118" r="7"/>
+    <g class="lamp"><path class="arm" d="M196 122h30M211 122l8-34-4-20"/><path class="hood" d="M205 64l5-14h14l5 14z"/></g>
+    <g class="p-claude"><path class="mug" d="M42 104h20v18H42z"/><path class="mugear" d="M62 108h5v8h-5"/></g>
+    <g class="p-codex"><rect class="b1" x="32" y="114" width="42" height="8"/><rect class="b2" x="36" y="106" width="36" height="8"/><rect class="b3" x="33" y="99" width="32" height="7"/></g>
+    <g class="p-antigravity"><path class="leaf" d="M52 106c-16-4-18-18-16-26 10 3 16 12 16 26zM52 106c0-16 6-26 18-30 2 14-4 26-18 30z"/><path class="pot" d="M41 104h22l-3 18H44z"/></g>
+    <g class="bubble"><path d="M182 14h48a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-40l-12 9 4-10a8 8 0 0 1-8-7V22a8 8 0 0 1 8-8z"/><circle cx="192" cy="29" r="3.500"/><circle cx="206" cy="29" r="3.500"/><circle cx="220" cy="29" r="3.500"/></g>
+  </svg>
+</template>
+
+<div class="app">
+  <nav id="nav" aria-label="Bölümler">
+    <p class="brand"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v6"/><rect x="5" y="9" width="22" height="17" rx="6"/><rect class="eye" x="10.500" y="14" width="3.500" height="7" rx="1.700"/><rect class="eye" x="18" y="14" width="3.500" height="7" rx="1.700"/></svg><b>AI OFFICE</b></p>
+    <a href="#home"><svg><use href="#i-home"/></svg><span>Ana sayfa</span></a>
+    <a href="#chat"><svg><use href="#i-chat"/></svg><span>Sohbet</span></a>
+    <a href="#tasks"><svg><use href="#i-tasks"/></svg><span>Görevler</span><i id="n-tasks" hidden></i></a>
+    <a href="#ai"><svg><use href="#i-ai"/></svg><span>AI’lar</span></a>
+    <a href="#files"><svg><use href="#i-files"/></svg><span>Dosyalar</span></a>
+    <a href="#me"><svg><use href="#i-me"/></svg><span>Kişisel</span></a>
+    <a href="#devices"><svg><use href="#i-devices"/></svg><span>Bilgisayar<em>lar</em></span></a>
+    <p id="fresh" role="status"></p>
+  </nav>
+
+  <main id="main">
+    <div id="banner" role="alert" hidden></div>
+
+    <section class="view" id="v-home" hidden>
+      <div class="hero" id="hero">
+        <div class="say">
+          <div class="words"><h1 id="headline">Ofise bağlanılıyor</h1><p id="sub"></p></div>
+          <div class="switches"><button id="power" class="light" hidden></button><button id="stop" class="ghost" hidden></button></div>
+        </div>
+        <form class="ask onwall">
+          <div class="attached"></div>
+          <button type="button" class="clip-on" aria-label="Dosya ekle" title="Dosya ekle"><svg><use href="#i-attach"/></svg></button><input type="file" multiple hidden>
+          <textarea id="ask-home" rows="1" maxlength="6000" placeholder="Ofisten ne istersiniz?" aria-label="Ofise talimat"></textarea>
+          <button class="round" type="submit" aria-label="Gönder"><svg><use href="#i-send"/></svg></button>
+        </form>
+        <div class="chips" id="chips-home" aria-label="Örnek talimatlar"></div>
+      </div>
+      <div class="desks" id="desks"></div>
+      <div class="page">
+        <div id="attention"></div>
+        <div id="jobs"></div>
+        <h2>Bilgisayarlar <a href="#devices">Ayrıntı</a></h2>
+        <div id="computers" class="cards"></div>
+        <div class="two">
+          <div><h2>Şu anda</h2><div id="now"></div></div>
+          <div><h2>Son bitenler <a href="#tasks">Tümü</a></h2><div id="recent"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-chat" hidden>
+      <div id="log" tabindex="0" role="log" aria-label="Konuşma"></div>
+      <div class="dock">
+        <form class="ask">
+          <div class="attached"></div>
+          <button type="button" class="clip-on" aria-label="Dosya ekle" title="Dosya ekle"><svg><use href="#i-attach"/></svg></button><input type="file" multiple hidden>
+          <textarea id="ask-chat" rows="1" maxlength="6000" placeholder="Bir iş verin veya soru sorun" aria-label="Ofise talimat"></textarea>
+          <button class="round" type="submit" aria-label="Gönder"><svg><use href="#i-send"/></svg></button>
+        </form>
+        <p class="hint">Enter gönderir, Shift + Enter yeni satır açar. Yazdıklarınız yöneticiyi çalıştıran AI’a gider.</p>
+      </div>
+    </section>
+
+    <section class="view page" id="v-tasks" hidden>
+      <h1>Görevler</h1>
+      <div class="seg" id="filter" role="group" aria-label="Süzgeç"></div>
+      <div id="tasks"></div>
+    </section>
+
+    <section class="view page" id="v-ai" hidden>
+      <h1>AI’lar</h1>
+      <p class="muted" id="ai-here"></p>
+      <div id="providers" class="cards"></div>
+      <div id="memberships"></div>
+      <h2>Bu bilgisayarda açık AI oturumları</h2>
+      <div id="sessions"></div>
+    </section>
+
+    <section class="view page" id="v-files" hidden>
+      <h1>Dosyalar</h1>
+      <div id="results"></div>
+      <h2>Bütün dosyalar</h2>
+      <input id="find" type="search" placeholder="Dosya veya görev adı ara" aria-label="Dosyalarda ara">
+      <div id="files"></div>
+    </section>
+
+    <section class="view page" id="v-me" hidden>
+      <h1>Kişisel</h1>
+      <div class="chips" id="chips-me" aria-label="Hızlı kayıt"></div>
+      <div id="totals" class="totals"></div>
+      <div class="two">
+        <div><h2>Hatırlatmalar</h2><div id="reminders"></div><h2>Yinelenen işler</h2><div id="schedules"></div></div>
+        <div><h2>Son 7 günün kayıtları</h2><div id="records"></div></div>
+      </div>
+    </section>
+
+    <section class="view page" id="v-devices" hidden>
+      <h1>Bilgisayarlar</h1>
+      <div id="devices" class="cards wide"></div>
+      <div id="tablet"></div>
+      <h2>Bu bilgisayarın durumu</h2>
+      <div id="machine" class="meters"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+<dialog id="deliver" aria-labelledby="d-title">
+  <form class="hand-in" method="dialog">
+    <h2 id="d-title">Sonucu ekleyin</h2><p id="d-text" class="muted"></p>
+    <div class="attached"></div>
+    <button type="button" class="clip-on drop"><svg aria-hidden="true"><use href="#i-attach"/></svg>Dosya seçin veya buraya bırakın</button><input type="file" multiple hidden>
+    <textarea rows="3" maxlength="6000" placeholder="Not veya ölçülen değerler (isteğe bağlı)" aria-label="Not"></textarea>
+    <div class="actions"><button type="button" id="d-no">Vazgeç</button><button type="submit" class="primary">Ofise ver</button></div>
+  </form>
+</dialog>
+<dialog id="page"><div class="sheet-top"><h2></h2><button aria-label="Kapat"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="frame"></div></dialog>
+<dialog id="confirm" aria-labelledby="c-title">
+  <h2 id="c-title"></h2><p id="c-text"></p>
+  <div class="actions"><button id="c-no">Vazgeç</button><button id="c-yes" class="danger"></button></div>
+</dialog>
+<div id="toasts" role="status" popover="manual"></div>
+<script>"use strict";
+/* The panel away from the Mac. Same page, but `remoteOffice` takes the place of the local server:
+   signed and encrypted documents through the relay, see src/aioffice/remote.py. */
+window.remoteOffice = (() => {
+  const SAVED = "aioffice-tablet", PIECE = 750000, MAX_UPLOAD = 25e6;
+  const bytes = (text) => new TextEncoder().encode(text);
+  const load = () => { try { return JSON.parse(localStorage.getItem(SAVED)); } catch { return null; } };
+  let me = load();              // {u, a, t, k, n, sent, seen}: address, public key, token, secret key, name
+  let state = null, stateAt = 0, begun = Date.now(), refused = false;
+  const waiting = new Map();    // id -> {path, body, done, fail}: asked, not yet answered
+  const pictures = new Map();
+
+  const save = () => localStorage.setItem(SAVED, JSON.stringify(me));
+  const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const id = () => hex(crypto.getRandomValues(new Uint8Array(16)));
+  function toBase64(data) {
+    let text = "";
+    for (let i = 0; i < data.length; i += 32768) text += String.fromCharCode(...data.subarray(i, i + 32768));
+    return btoa(text);
+  }
+  const fromBase64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const hmac = async (key, hash) => {
+    const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash }, false, ["sign"]);
+    return (data) => crypto.subtle.sign("HMAC", k, data);
+  };
+
+  /* -- encryption, the same as seal() and unseal() in remote.py -- */
+  async function mix(nonce, data) {
+    const secret = await (await hmac(bytes(me.k), "SHA-512"))(bytes("aioffice panel encryption"));
+    const sign = await hmac(secret, "SHA-512"), out = new Uint8Array(data.length);
+    const block = async (n) => {
+      const input = new Uint8Array(nonce.length + 4);
+      input.set(nonce); new DataView(input.buffer).setUint32(nonce.length, n);
+      const stream = new Uint8Array(await sign(input)), at = n * 64;
+      for (let i = 0; i < 64 && at + i < data.length; i++) out[at + i] = data[at + i] ^ stream[i];
+    };
+    for (let n = 0, all = Math.ceil(data.length / 64); n < all; n += 512)
+      await Promise.all(Array.from({ length: Math.min(512, all - n) }, (_, i) => block(n + i)));
+    return out;
+  }
+  const through = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
+  async function seal(document_) {
+    const nonce = crypto.getRandomValues(new Uint8Array(16));
+    const data = await mix(nonce, await through(bytes(JSON.stringify(document_)), new CompressionStream("deflate")));
+    const whole = new Uint8Array(16 + data.length);
+    whole.set(nonce); whole.set(data, 16);
+    return toBase64(whole);
+  }
+  async function unseal(text) {
+    const raw = fromBase64(text);
+    return JSON.parse(new TextDecoder().decode(await through(await mix(raw.subarray(0, 16), raw.subarray(16)), new DecompressionStream("deflate"))));
+  }
+  const signature = async (box, seq, text) => hex(await (await hmac(bytes(me.k), "SHA-256"))(bytes(`${box}\n${seq}\n${text}`)));
+
+  /* -- the relay -- */
+  async function call(name, args) {
+    const headers = { "Content-Type": "application/json" };
+    if (me.a) headers.apikey = me.a;
+    const r = await fetch(`${me.u.replace(/\/$/, "")}/rest/v1/rpc/${name}`, { method: "POST", headers, cache: "no-store",
+      body: JSON.stringify({ p_token: me.t, ...args }), signal: AbortSignal.timeout(20000) });
+    if (r.status === 401 || r.status === 403) { refused = true; ask("Bu cihazın bağlantısı kaldırılmış. Mac’teki uygulamadan yeniden bağlayın."); throw new Error("refused"); }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const said = await r.text();
+    return said ? JSON.parse(said) : null;
+  }
+  let told = 0, telling = false, again = false;
+  async function tell() {
+    if (telling) { again = true; return; }
+    telling = true;
+    try {
+      do {
+        again = false;
+        me.sent = Math.max((me.sent || 0) + 1, Date.now()); save();
+        const asks = [], limit = 1.3e6; let size = 0;
+        for (const [key, w] of waiting) {
+          size += w.size;
+          if (asks.length && size > limit) break;
+          asks.push({ id: key, path: w.path, body: w.body });
+        }
+        const text = JSON.stringify({ v: 1, sealed: await seal({ looking: !document.hidden, at: Date.now() / 1000, asks }) });
+        const box = `from:${me.n}`;
+        await call("aio_put", { p_box: box, p_seq: me.sent, p_body: JSON.stringify({ text, mac: await signature(box, me.sent, text) }) });
+        told = Date.now();
+      } while (again);
+    } finally { telling = false; }
+  }
+  async function hear() {
+    const box = `to:${me.n}`, found = await call("aio_get", { p_box: box, p_after: me.seen || 0 });
+    if (!found) return;
+    const { text, mac } = JSON.parse(found.body);
+    if (await signature(box, found.seq, text) !== mac || found.seq <= (me.seen || 0)) throw new Error("signature");
+    const doc = await unseal(JSON.parse(text).sealed);
+    me.seen = found.seq; save();
+    if (doc.state) { state = doc.state; stateAt = doc.at * 1000; }
+    let answered = false;
+    for (const [key, answer] of Object.entries(doc.answers)) {
+      const w = waiting.get(key);
+      if (!w) continue;
+      waiting.delete(key); answered = true;
+      answer.ok ? w.done(answer.data) : w.fail(new Error(answer.error));
+    }
+    if (answered) tell().catch(() => {});  // the office can forget these, and send the next ones
+  }
+  let running = false, failed = 0;
+  async function round() {
+    if (running || !me || refused || document.hidden) return;
+    running = true;
+    try {
+      if (Date.now() - told > 25000) await tell();
+      await hear();
+      failed = 0;
+    } catch { failed++; }
+    running = false;
+  }
+  setInterval(() => { if (!failed || Date.now() % 5 === 0) round(); }, 1000);
+  document.addEventListener("visibilitychange", () => { if (me && !refused) { told = 0; document.hidden ? tell().catch(() => {}) : round(); } });
+
+  function request(path, body = {}) {
+    // The same question is not asked twice while the first one is on its way.
+    for (const w of waiting.values()) if (w.path === path && path.startsWith("/api/task/")) return w.promise;
+    const w = { path, body, size: JSON.stringify(body).length };
+    w.promise = new Promise((done, fail) => { w.done = done; w.fail = fail; });
+    waiting.set(id(), w);
+    tell().catch(() => { told = 0; });  // the next round tries again
+    return w.promise;
+  }
+  async function blob(kind, number) {
+    const parts = []; let type = "", size = 1, got = 0;
+    while (got < size) {
+      const piece = await request("/api/blob", { kind, id: number, offset: got });
+      const data = fromBase64(piece.data);
+      if (!data.length) throw new Error("boş yanıt");
+      parts.push(data); got += data.length; ({ type, size } = piece);
+    }
+    return new Blob(parts, { type });
+  }
+
+  /* -- pairing -- */
+  function ask(why) {
+    const box = document.getElementById("pairing");
+    if (why) document.getElementById("pair-text").textContent = why;
+    box.hidden = false;
+  }
+  function pair(link) {
+    try {
+      const packed = link.split("#p=")[1].trim(), text = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
+      const found = JSON.parse(text);
+      if (!/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(found.u) || !found.t || !found.k || !found.n) return false;
+      if (!me || me.t !== found.t) { me = found; state = null; waiting.clear(); pictures.clear(); }
+      refused = false; told = 0; begun = Date.now(); save();
+      return true;
+    } catch { return false; }
+  }
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const apple = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  addEventListener("DOMContentLoaded", () => {
+    document.documentElement.classList.add("remote");
+    const form = document.querySelector("#pairing form"), go = document.getElementById("pair-browser");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (pair(form.querySelector("input").value)) { document.getElementById("pairing").hidden = true; location.hash = "home"; round(); }
+      else document.getElementById("pair-text").textContent = "Bu bir bağlantı adresi değil. Mac’teki uygulamadan “Adresi kopyala” ile alın.";
+    });
+    const invited = location.hash.startsWith("#p=");
+    if (invited && !(installed && me)) {
+      if (!pair(location.href)) { ask("Bağlantı adresi eksik. Mac’teki kodu yeniden okutun."); return; }
+    }
+    if (!me) { ask(); return; }
+    if (invited && apple && !installed) {
+      // The address keeps the invitation, so that the icon on the home screen carries it along.
+      document.getElementById("install").hidden = false; form.hidden = true;
+      document.getElementById("pair-text").textContent = "Bağlandı. Uygulama gibi açılması için ana ekrana ekleyin:";
+      go.addEventListener("click", () => { document.getElementById("pairing").hidden = true; history.replaceState(null, "", "#home"); dispatchEvent(new HashChangeEvent("hashchange")); });
+      ask();
+    } else if (invited) history.replaceState(null, "", "#home");
+    round();
+  });
+
+  return {
+    async state() {
+      if (!state) throw new Error(Date.now() - begun < 20000 ? "connecting" : "silent");
+      return { state, at: stateAt };
+    },
+    task: (number) => request(`/api/task/${number}`),
+    act: request,
+    async upload(file) {
+      if (file.size > MAX_UPLOAD) throw new Error("tabletten en çok 25 MB gönderilebilir");
+      const name = file.name, number = id();
+      for (let at = 0; ;) {
+        const data = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
+        const said = await request("/api/upload", { file: number, name, size: file.size, offset: at, data: toBase64(data) });
+        if (said.id) return said;
+        if (said.repeated) throw new Error("ofis yeniden başladı, dosyayı yeniden ekleyin");
+        at += data.length;
+      }
+    },
+    async picture(number) {
+      if (!pictures.has(number)) pictures.set(number, blob("picture", number).then((b) => URL.createObjectURL(b)));
+      return pictures.get(number);
+    },
+    async page(number) { return (await blob("page", number)).text(); },
+  };
+})();
+
+"use strict";
+const token = document.querySelector('meta[name="aioffice-token"]').content;
+const remote = window.remoteOffice || null;  // set on the tablet, where there is no local server
+async function ask(path, options) {
+  const r = await fetch(path, options), said = await r.json();
+  if (!r.ok) throw new Error(r.status === 403 ? "Panel yeniden başlatılmış, sayfayı yenileyin" : said.error);
+  return said;
+}
+const headers = { "X-AIOffice-Token": token };
+const server = remote || {
+  state: async () => ({ state: await ask("/api/state"), at: Date.now() }),
+  task: (id) => ask(`/api/task/${id}`),
+  act: (path, body) => ask(path, { method: "POST", body: JSON.stringify(body), headers: { ...headers, "Content-Type": "application/json" } }),
+  upload: (file) => ask("/api/upload", { method: "POST", body: file, headers: { ...headers, "X-File-Name": encodeURIComponent(file.name) } }),
+  picture: async (id) => `/api/picture/${id}`,
+};
+const $ = (id) => document.getElementById(id);
+const VIEWS = ["home", "chat", "tasks", "ai", "files", "me", "devices"];
+const drawn = {};
+let state = null;        // the last answer of /api/state
+let skew = 0;            // server clock minus browser clock, seconds
+let lastOk = 0;
+let filter = "all";
+let opened = null;       // id of the task shown in the side sheet
+
+/* Text always goes through textContent: titles and output are untrusted. */
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "onclick") node.addEventListener("click", v);
+    else if (k === "width") node.style.width = v + "%";
+    else node.setAttribute(k, v === true ? "" : v);
+  }
+  node.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
+  return node;
+}
+function icon(name) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg"), use = document.createElementNS(ns, "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  return svg;
+}
+const PIP = { good: "ok", critical: "no", warning: "warn", wait: "wait", idle: "dash" };
+const pip = (kind) => el("span", { class: `pip ${kind}` }, kind === "busy" ? el("b", { class: "live" }) : icon(PIP[kind]));
+
+/* -- numbers and times --------------------------------------------------------- */
+const now = () => Date.now() / 1000 + skew;
+const number = (n) => n.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+const percent = (n) => `%${Math.floor(n)}`;
+function span(seconds) {
+  const s = Math.max(0, Math.floor(seconds));
+  const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+  if (d) return h ? `${d} gün ${h} sa` : `${d} gün`;
+  if (h) return m ? `${h} sa ${m} dk` : `${h} sa`;
+  if (m) return `${m} dk`;
+  return `${s} sn`;
+}
+const took = (t) => t.completed_at - t.started_at < 1 ? "1 sn’den kısa" : span(t.completed_at - t.started_at);
+function clock(ts) {
+  const day = new Date(ts * 1000), time = day.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((start(day) - start(new Date(now() * 1000))) / 86400000);
+  const name = days === 0 ? "bugün" : days === 1 ? "yarın" : days === -1 ? "dün"
+    : day.toLocaleDateString("tr-TR", Math.abs(days) < 7 ? { weekday: "long" } : { day: "numeric", month: "long" });
+  return `${name} ${time}`;
+}
+const capital = (s) => s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
+
+/* Elements whose text depends on the current time; refreshed every second. */
+const timed = (kind, ts) => el("span", { "data-kind": kind, "data-ts": ts, title: capital(clock(ts)) });
+const TIME_TEXT = {
+  since: (ts) => span(now() - ts),
+  ago: (ts) => now() - ts < 5 ? "az önce" : `${span(now() - ts)} önce`,
+  until: (ts) => ts > now() ? `${capital(clock(ts))} yenilenir` : "Yenilendi, yeniden okunmalı",
+};
+function tick() {
+  for (const node of document.querySelectorAll("[data-ts]")) {
+    const text = TIME_TEXT[node.dataset.kind](Number(node.dataset.ts));
+    if (node.textContent !== text) node.textContent = text;
+  }
+}
+
+/* Redraw a part only when its data changed, so focus and open panels survive. */
+function draw(id, data, render) {
+  const key = JSON.stringify(data);
+  if (drawn[id] === key) return;
+  drawn[id] = key;
+  $(id).replaceChildren(...[render(data)].flat().filter(Boolean));
+}
+
+/* -- talking to the server ----------------------------------------------------- */
+function toast(text) {
+  const node = el("div", { class: "toast" }, text);
+  const box = $("toasts");
+  box.append(node);
+  if (box.matches(":popover-open")) box.hidePopover();
+  box.showPopover();  // shown last, so it lies above an open dialog
+  setTimeout(() => { node.remove(); if (!box.children.length) box.hidePopover(); }, 5000);
+}
+async function act(path, body, button, done) {
+  if (button) button.disabled = true;
+  let ok = false;
+  const slow = setTimeout(() => toast("Mac henüz yanıt vermedi. Bağlanınca iletilecek."), 15000);
+  try {
+    await server.act(path, body);
+    ok = true;
+    toast(done);
+  } catch (e) { toast(e instanceof TypeError ? "Panele ulaşılamadı." : `Olmadı: ${e.message}`); }
+  clearTimeout(slow);
+  if (button) button.disabled = false;
+  await load();
+  return ok;
+}
+function sure(title, text, yes) {
+  $("c-title").textContent = title; $("c-text").textContent = text; $("c-yes").textContent = yes;
+  $("confirm").showModal();
+  return new Promise((resolve) => {
+    const end = (answer) => { $("confirm").close(); resolve(answer); };
+    $("c-yes").onclick = () => end(true);
+    $("c-no").onclick = () => end(false);
+    $("confirm").oncancel = () => resolve(false);
+  });
+}
+async function copy(text, said = "Komut kopyalandı. Terminale yapıştırın.") {
+  try { await navigator.clipboard.writeText(text); toast(said); }
+  catch { toast("Kopyalanamadı, yazıyı elle seçin."); }
+}
+
+/* -- files that go along with a request ----------------------------------------- */
+function attachable(form) {
+  const row = form.querySelector(".attached"), input = form.querySelector('input[type="file"]');
+  const chosen = [];  // {name, id, failed, left}
+  const show = () => row.replaceChildren(...chosen.map((f) => el("span", { class: `file ${f.failed ? "critical" : ""}` },
+    el("span", { class: "clip" }, f.name), f.failed ? " alınamadı" : f.id ? null : el("i", { class: "live" }, " yükleniyor"),
+    el("button", { type: "button", "aria-label": `${f.name} dosyasını çıkar`, onclick: () => { f.left = true; chosen.splice(chosen.indexOf(f), 1); show(); } }, icon("close")))));
+  async function add(files) {
+    for (const file of files) {
+      const f = { name: file.name, id: null };
+      chosen.push(f); show();
+      try {
+        f.id = (await server.upload(file)).id;
+      } catch (e) { f.failed = true; toast(`${file.name}: ${e.message || "yüklenemedi"}`); }
+      show();
+    }
+  }
+  form.querySelector(".clip-on").addEventListener("click", () => input.click());
+  input.addEventListener("change", () => { add([...input.files]); input.value = ""; });
+  form.addEventListener("dragover", (e) => { e.preventDefault(); form.classList.add("over"); });
+  form.addEventListener("dragleave", () => form.classList.remove("over"));
+  form.addEventListener("drop", (e) => { e.preventDefault(); form.classList.remove("over"); add([...e.dataTransfer.files]); });
+  form.addEventListener("paste", (e) => { if (e.clipboardData.files.length) { e.preventDefault(); add([...e.clipboardData.files]); } });
+  return { ids: () => chosen.filter((f) => f.id).map((f) => f.id), busy: () => chosen.some((f) => !f.id && !f.failed),
+    clear: () => { chosen.length = 0; show(); } };
+}
+// A file dropped next to the form must not replace the page.
+for (const kind of ["dragover", "drop"]) addEventListener(kind, (e) => e.preventDefault());
+
+/* -- words --------------------------------------------------------------------- */
+const AI = { claude: "Claude", codex: "Codex", antigravity: "Antigravity" };
+const MAKER = { claude: "Anthropic", codex: "OpenAI", antigravity: "Google Gemini" };
+const STATUS = {
+  PENDING: "Hazırlanıyor", QUEUED: "Sırada", ASSIGNED: "Başlıyor", RUNNING: "Çalışıyor", PAUSED: "Duraklatıldı",
+  WAITING_FOR_DEPENDENCY: "Önceki görevi bekliyor", WAITING_FOR_APPROVAL: "Onayınızı bekliyor",
+  WAITING_FOR_QUOTA: "Kotanın yenilenmesini bekliyor", RETRYING: "Yeniden denenecek", FAILED: "Başarısız",
+  CANCELLED: "İptal edildi", COMPLETED: "Tamamlandı",
+};
+const LOOK = { RUNNING: "busy", ASSIGNED: "busy", COMPLETED: "good", FAILED: "critical", CANCELLED: "idle",
+  WAITING_FOR_APPROVAL: "warning", WAITING_FOR_QUOTA: "warning" };
+const look = (t) => LOOK[t.status] || "wait";
+const DONE = ["COMPLETED", "FAILED", "CANCELLED"];
+const ACTIONS = {
+  "app.launch": "Uygulamayı aç", "app.list": "Açık uygulamaları listele", "file.create": "Dosya oluştur",
+  "command.run": "Komut çalıştır", "screen.capture": "Ekran görüntüsü al", "ai.run": "AI ile çalış",
+  "gui.run": "Uygulamayı ekrandan kullan", "manager.plan": "İşi planla", "manager.report": "Raporu yaz",
+  "personal.report": "Kişisel raporu hazırla", "job.prepare": "İş klasörünü hazırla",
+};
+const CHECKS = {
+  file: "Dosya yerinde mi", app_running: "Uygulama açık mı", output_contains: "Çıktı beklenen metni içeriyor mu",
+  output: "Çıktı var mı", file_contains: "Dosya beklenen metni içeriyor mu", tests: "Testler geçiyor mu", run: "Betik çalışıyor mu",
+};
+const SKILLS = {
+  terminal: "Terminal", files: "Dosya", apps: "Uygulama açma", screen: "Ekran görüntüsü", computer_use: "Ekran kullanma",
+  gui: "Ekran kullanma", claude: "Claude", codex: "Codex", antigravity: "Antigravity", claude_code: "Claude", ai: "AI çalıştırma", media: "Video ve görsel", ffmpeg: "Video ve görsel",
+  ros2: "ROS 2", gazebo: "Gazebo", cad: "3B tasarım", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
+};
+const ROLES = {
+  "AI Project Manager": "Proje yöneticisi", "AI System Administrator": "Sistem yöneticisi", "AI Quality Assurance Engineer": "Kalite denetçisi",
+  "AI Personal Assistant": "Kişisel asistan", "AI Fitness and Nutrition Assistant": "Spor ve beslenme asistanı", "AI Academic and Career Assistant": "Eğitim ve kariyer asistanı",
+  "AI Research Assistant": "Araştırmacı", "AI Software Engineer": "Yazılımcı", "AI Frontend Developer": "Arayüz geliştirici", "AI Mobile Developer": "Mobil geliştirici",
+  "AI DevOps Engineer": "DevOps mühendisi", "AI Software Tester": "Test uzmanı", "AI Robotics Engineer": "Robotik mühendisi", "AI Simulation Engineer": "Simülasyon mühendisi",
+  "AI Machine Learning and Vision Engineer": "Yapay öğrenme mühendisi", "AI Mechanical Design Engineer": "Mekanik tasarımcı", "AI Electronics and PCB Engineer": "Elektronik ve PCB tasarımcısı",
+  "AI Technical Documentation Engineer": "Teknik yazar", "AI Content Writer": "İçerik yazarı", "AI Video Producer": "Video yapımcısı", "AI Graphic Designer": "Grafik tasarımcı",
+};
+const role = (title) => ROLES[title] || title;
+const reason = (error) => error && error.replace(/^\w*(Error|Exception|Fault|Expired): /, "");
+const activity = (text) => ACTIONS[text] || text;
+
+/* -- shared pieces ------------------------------------------------------------- */
+function empty(title, text) { return el("div", { class: "empty" }, el("b", {}, title), text); }
+function meter(label, left, figure, note) {
+  const level = left <= 10 ? "critical" : left <= 25 ? "warning" : "";
+  return el("div", { class: "meter" },
+    el("div", { class: "line" }, el("span", {}, label), el("b", { class: "num" }, figure)),
+    el("div", { class: `track ${level}`, role: "meter", "aria-label": label, "aria-valuemin": 0,
+      "aria-valuemax": 100, "aria-valuenow": Math.round(left) }, el("i", { width: Math.max(0, Math.min(100, left)) })),
+    el("div", { class: "note" }, note));
+}
+const quota = (p) => (p.usage ? p.usage.windows : []).map((w) => meter(`${w.label} kota`, w.remaining_percent,
+  `${percent(w.remaining_percent)} kaldı`, w.resets_at ? timed("until", w.resets_at) : "Yenilenme zamanı bilinmiyor"));
+
+function taskItem(t) {
+  const done = DONE.includes(t.status);
+  const under = t.status === "RUNNING" && t.activity ? activity(t.activity)
+    : t.status === "FAILED" && t.error ? reason(t.error)
+    : [done || t.status === "RUNNING" ? null : STATUS[t.status], role(t.agent)].filter(Boolean).join(" · ") || STATUS[t.status];
+  return el("button", { class: "item", onclick: () => openTask(t.id), "aria-label": `${t.title}, ${STATUS[t.status]}` },
+    pip(look(t)), el("div", { class: "txt" }, el("b", { class: "clip" }, t.title), el("span", { class: "clip" }, under)),
+    el("div", { class: "end" }, done ? timed("ago", t.completed_at) : timed("since", t.started_at || t.created_at)), icon("next"));
+}
+
+/* A request with everything the office made of it. Its state is that of its worst part. */
+function requests(list) {
+  const by = new Map(list.map((t) => [t.id, { ...t, parts: [] }]));
+  const roots = [];
+  for (const t of by.values()) (by.get(t.parent) || { parts: roots }).parts.push(t);
+  for (const r of roots) {
+    const all = [r, ...r.parts], open = all.filter((t) => !DONE.includes(t.status));
+    const first = (test) => all.find(test);
+    r.work = r.parts.filter((t) => t.kind !== "manager.report");
+    r.ready = r.work.filter((t) => DONE.includes(t.status)).length;
+    const current = first((t) => t.status === "WAITING_FOR_APPROVAL") || first((t) => look(t) === "busy") || open[0]
+      || first((t) => t.status === "FAILED") || first((t) => t.status === "CANCELLED") || r;
+    r.current = { ...current, parts: null };  // a copy: the request may be its own current part
+    r.finished = open.length ? null : Math.max(...all.map((t) => t.completed_at || 0));
+  }
+  return roots;
+}
+function requestItem(r) {
+  const c = r.current, own = c.id === r.id, done = r.finished !== null;
+  const under = done && c.status === "FAILED" ? `${own ? "" : `${c.title}: `}${reason(c.error) || "başarısız"}`
+    : done ? [STATUS[c.status], r.work.length > 1 ? `${r.work.length} görev` : null, [...new Set(r.work.map((t) => t.device).filter(Boolean))].join(" ve ")].filter(Boolean).join(" · ")
+    : own ? (r.kind === "manager.plan" && look(r) === "busy" ? "İş planlanıyor" : STATUS[r.status])
+    : `${look(c) === "busy" ? "" : `${STATUS[c.status]}: `}${c.kind === "manager.report" ? "Rapor yazılıyor" : c.title}${c.device ? ` · ${c.device}` : ""}`;
+  return el("button", { class: "item", onclick: () => openTask(r.id), "aria-label": `${r.title}, ${STATUS[c.status]}` },
+    pip(look(c)), el("div", { class: "txt" }, el("b", { class: "clip" }, r.title), el("span", { class: "clip" }, under),
+      done || !r.work.length ? null : el("div", { class: "track", role: "progressbar", "aria-label": "İlerleme", "aria-valuemin": 0,
+        "aria-valuemax": r.work.length, "aria-valuenow": r.ready }, el("i", { width: Math.max(4, 100 * r.ready / r.work.length) }))),
+    el("div", { class: "end" }, done ? timed("ago", r.finished) : timed("since", r.started_at || r.created_at),
+      !done && r.work.length ? el("div", {}, `${r.ready}/${r.work.length}`) : null), icon("next"));
+}
+
+/* -- work by hand at another computer ------------------------------------------ */
+function job(j) {
+  const button = (name, onclick, attrs = {}) => el("button", { onclick, ...attrs }, name);
+  return el("article", { class: "job" }, el("div", { class: "job-mark" }, icon("hand")),
+    el("div", { class: "txt" }, el("p", { class: "small" }, `${j.where} bilgisayarında sizi bekliyor`), el("h3", {}, j.title),
+      j.ready ? [el("p", {}, j.link ? "Oradaki Claude’a bu yazıyı yapıştırın:" : "İş klasörünü o bilgisayara taşıyın, oradaki Claude’a bu yazıyı yapıştırın:"),
+        el("div", { class: "quote" }, el("span", {}, j.order), button("Kopyala", () => copy(j.order, "Kopyalandı. Diğer bilgisayara yapıştırın."))),
+        j.error ? el("p", { class: "small" }, "Drive’a yüklenemedi, klasör bu bilgisayarda duruyor.") : null] : el("p", {}, "İş klasörü hazırlanıyor."),
+      el("div", { class: "actions" }, button("Sonucu ekle", () => handIn(j), { class: "primary" }),
+        j.link ? el("a", { class: "button", href: j.link, target: "_blank", rel: "noreferrer" }, "Drive’da aç") : null,
+        j.ready && !remote ? button("Klasörü göster", (e) => act("/api/job/show", { id: j.id }, e.currentTarget, "Klasör açıldı.")) : null,
+        button("Vazgeç", async (e) => {
+          const b = e.currentTarget;
+          if (await sure("Bu işten vazgeçilsin mi?", `${j.title}. Klasördeki dosyalar silinmez.`, "Vazgeç")) act("/api/job/drop", { id: j.id }, b, "Vazgeçildi.");
+        }))));
+}
+const delivery = attachable($("deliver"));
+let delivering = null;
+function handIn(j) {
+  delivering = j.id; delivery.clear();
+  $("deliver").querySelector("textarea").value = "";
+  $("d-text").textContent = `${j.title}. Dosya, not veya ikisi birden olabilir. Ofis kaldığı yerden devam eder.`;
+  $("deliver").showModal();
+}
+$("d-no").addEventListener("click", () => $("deliver").close());
+$("deliver").querySelector("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (delivery.busy()) { toast("Dosyalar yükleniyor, birazdan yeniden deneyin."); return; }
+  const text = $("deliver").querySelector("textarea").value.trim();
+  if (!text && !delivery.ids().length) { toast("Bir dosya ekleyin veya not yazın."); return; }
+  if (await act("/api/job", { id: delivering, text, uploads: delivery.ids() }, e.submitter, "Alındı, ofis devam ediyor.")) $("deliver").close();
+});
+
+/* -- home ---------------------------------------------------------------------- */
+const SLEEPING = ["blocked", "missing", "unknown"];
+/* The quota belongs to the account that is signed in there. The office cannot see which one it is. */
+const elsewhere = (s) => s.devices.filter((d) => d.id !== s.device && d.online && d.health)
+  .flatMap((d) => d.health.ais.filter((a) => a.state !== "missing").map((a) => ({ ...a, device: d.id })));
+function worker(p, shut) {
+  const mine = state.sessions.filter((s) => s.provider === p.id && !s.service);
+  const at = mine.find((s) => s.active);
+  const scene = $("desk").content.cloneNode(true);
+  const busy = p.state === "working";
+  const mood = busy ? "on busy" : shut || SLEEPING.includes(p.state) ? "asleep" : "on";
+  return el("a", { class: `worker is-${p.id} ${mood}`, href: "#ai" },
+    el("div", { class: "scene" }, scene),
+    el("div", { class: "about" },
+      el("div", {}, el("h3", {}, AI[p.id]),
+        el("p", { class: "muted small" }, at ? [`${at.task || at.project || "Bir oturum"}, `, timed("since", at.started_at)] : p.state_text)),
+      quota(p),
+      p.usage ? null : el("p", { class: "small muted" }, p.auto ? "Kota bilgisi okunuyor" : "Kotayı görmek için AI’lar bölümünden okutun"),
+      elsewhere(state).filter((a) => a.provider === p.id && a.left_percent !== null)
+        .map((a) => el("p", { class: "small" }, `${a.device} bilgisayarında ${percent(a.left_percent)} kaldı`))));
+}
+
+function headline(s) {
+  const open = s.requests.filter((r) => r.finished === null), live = open.filter((r) => look(r.current) === "busy");
+  const queued = open.filter((r) => !live.includes(r) && r.current.status !== "WAITING_FOR_APPROVAL").length;
+  const queue = queued ? `${queued} iş sırada bekliyor.` : "";
+  if (s.stopped) return ["Acil durdurma açık", `Yeni görev alınmıyor. Devam etmek için durdurmayı ${remote ? "Mac’te " : ""}kaldırın.`];
+  if (!s.worker) return ["Ofis kapalı", queue ? `${queue} Başlamaları için ofisi açın.` : "İşler, ofisi açtığınızda başlar."];
+  if (live.length) return [live.length === 1 ? "Ofis bir iş üzerinde" : `Ofis ${live.length} iş üzerinde`, `${live[0].title}. ${queue}`];
+  return ["Ofis hazır", queue || "Bir iş verin, uygun AI’lara dağıtılsın."];
+}
+
+function attention(s) {
+  const out = [];
+  const add = (level, title, text, label, onclick, seen) => out.push(el("div", { class: `alert ${level}` },
+    pip(level || "warning"), el("div", { class: "txt" }, el("b", {}, title), text), label ? el("button", { onclick }, label) : null,
+    seen ? el("button", { onclick: () => { localStorage.setItem("seen", seen); drawn.attention = null; render(); } }, "Gördüm") : null));
+  for (const t of s.tasks.filter((x) => x.status === "WAITING_FOR_APPROVAL"))
+    add("", "Onayınız gerekiyor", t.title, "İncele", () => openTask(t.id));
+  const since = Math.max(now() - 43200, Number(localStorage.getItem("seen")) || 0);
+  const failed = s.requests.filter((r) => r.current.status === "FAILED" && r.finished > since);
+  const last = Math.max(...failed.map((r) => r.finished));
+  if (failed.length === 1) add("critical", "Bir iş başarısız oldu", failed[0].title, "Nedenine bak", () => openTask(failed[0].id), last);
+  else if (failed.length) add("critical", `${failed.length} iş başarısız oldu`, "Son 12 saat içinde", "Göster", () => { filter = "failed"; location.hash = "tasks"; render(); }, last);
+  for (const p of s.providers) {
+    if (p.state === "blocked") add("", `${AI[p.id]} şu an kullanılamıyor`, p.state_text);
+    const ends = p.usage && p.usage.login_expires_at;
+    if (ends && ends > now() && ends - now() < 7 * 86400) add("", `${AI[p.id]} oturumu yakında bitiyor`, `${capital(clock(ends))} sonrasında yeniden giriş yapmanız gerekecek.`);
+  }
+  if (!s.machine.data_online) add("critical", `${s.machine.data_name} bağlı değil`, "Geri gelene kadar dosya isteyen görevler başlamaz.");
+  if (s.machine.disk_free_gb < s.min_disk_gb + 4) add(s.machine.disk_free_gb < s.min_disk_gb ? "critical" : "",
+    "Dahili disk doluyor", `${number(s.machine.disk_free_gb)} GB kaldı. ${s.min_disk_gb} GB’ın altında ofis yeni görev almaz.`);
+  return out;
+}
+
+const IDEAS = {
+  "chips-home": [["Kod yazdır", "“hesap” adlı yeni bir projede KDV hesaplayan küçük bir Python modülü yaz ve testlerini ekle."],
+    ["Haftalık raporum", "Haftalık kişisel raporumu hazırla."],
+    ["Hatırlatma kur", "Yarın 09:00’da bana şunu hatırlat: "],
+    ["Not aldır", "Şunu proje notlarına kaydet: "]],
+  "chips-me": [["Öğün ekle", "Öğle yemeğinde şunu yedim: "], ["Antrenman ekle", "Bugün şu antrenmanı yaptım: "],
+    ["Kilo ekle", "Bugünkü kilom: "], ["Hatırlatma kur", "Yarın 09:00’da bana şunu hatırlat: "], ["Haftalık raporum", "Haftalık kişisel raporumu hazırla."]],
+};
+const chips = (list, field) => list.map(([name, text]) => el("button", { type: "button", onclick: () => {
+  if (field === "ask-chat") location.hash = "chat";
+  setTimeout(() => { const box = $(field); box.value = text; grow(box); box.focus(); });
+} }, name));
+
+/* -- conversation -------------------------------------------------------------- */
+function rich(text) {
+  return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).map((part) =>
+    part.startsWith("**") && part.length > 4 ? el("b", {}, part.slice(2, -2))
+      : part.startsWith("`") && part.length > 2 ? el("code", {}, part.slice(1, -1)) : part);
+}
+function message(m) {
+  const [text, records] = m.text.split("\n--- Kayıtlar ---\n");
+  return el("div", { class: `msg ${m.role}` }, rich(text.trim()),
+    records ? el("details", {}, el("summary", {}, "Kayıtlar ve denetimler"), records) : null,
+    el("time", {}, capital(clock(m.ts))));
+}
+function drawChat(s) {
+  const last = s.messages.at(-1);
+  const waiting = last && last.role === "user" && s.tasks.some((t) => !DONE.includes(t.status));
+  const key = JSON.stringify([s.messages, waiting, !!s.worker, s.stopped]);
+  if (drawn.log === key) return;
+  drawn.log = key;
+  const box = $("log"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const parts = s.messages.map(message);
+  if (!parts.length) parts.push(el("div", { class: "hello" }, el("h1", {}, "Ofisle konuşun"),
+    el("p", {}, "İşi kendi cümlelerinizle anlatın. Yönetici parçalara ayırır, uygun AI’lara dağıtır ve sonucu denetleyip size yazar."),
+    el("div", { class: "chips" }, chips(IDEAS["chips-home"], "ask-chat"))));
+  if (waiting) parts.push(s.worker && !s.stopped
+    ? el("div", { class: "pending" }, pip("busy"), "Ofis üzerinde çalışıyor. Bitince buraya yazacak.")
+    : el("div", { class: "pending" }, pip("warning"), s.stopped ? "Acil durdurma açık, iş başlamadı." : "Ofis kapalı, iş başlamadı.",
+      s.stopped ? null : el("button", { class: "primary", onclick: (e) => power(e.currentTarget) }, "Ofisi aç")));
+  box.replaceChildren(...parts);
+  if (atEnd) box.scrollTop = box.scrollHeight;
+}
+function grow(box) { box.style.height = "44px"; box.style.height = Math.min(180, box.scrollHeight) + "px"; }
+for (const form of document.querySelectorAll(".ask")) {
+  const box = form.querySelector("textarea"), send = form.querySelector(".round"), extra = attachable(form);
+  box.addEventListener("input", () => grow(box));
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = box.value.trim();
+    if (!text) { if (extra.ids().length) toast("Dosyayla ne yapılacağını da yazın."); box.focus(); return; }
+    if (send.disabled) return;
+    if (extra.busy()) { toast("Dosyalar yükleniyor, birazdan yeniden deneyin."); return; }
+    if (!await act("/api/ask", { text, uploads: extra.ids() }, send, state && state.worker ? "Ofise iletildi." : "Kaydedildi. Ofis açılınca başlayacak.")) return;
+    box.value = ""; grow(box); extra.clear();
+    location.hash = "chat";
+    $("log").scrollTop = $("log").scrollHeight;
+  });
+}
+
+/* -- tasks --------------------------------------------------------------------- */
+const FILTERS = { all: ["Hepsi", () => true], live: ["Sürenler", (r) => r.finished === null],
+  good: ["Tamamlananlar", (r) => r.finished !== null && r.current.status === "COMPLETED"], failed: ["Başarısızlar", (r) => r.current.status === "FAILED"] };
+function filters(s) {
+  return Object.entries(FILTERS).map(([id, [name, test]]) => el("button", { "aria-pressed": String(filter === id),
+    onclick: () => { filter = id; render(); } }, `${name} (${s.requests.filter(test).length})`));
+}
+function inOrder(list) {
+  const rank = (r) => r.current.status === "WAITING_FOR_APPROVAL" ? 0 : look(r.current) === "busy" ? 1 : 2;
+  return list.filter((r) => r.finished === null).sort((a, b) => rank(a) - rank(b));
+}
+function tasks([list]) {
+  if (!list.length) return filter === "all"
+    ? empty("Henüz görev yok", "Ana sayfadan veya sohbetten bir iş verdiğinizde burada görünür.")
+    : empty("Bu süzgeçte görev yok", "Başka bir süzgeç seçin.");
+  return el("div", { class: "list" }, [...inOrder(list), ...list.filter((r) => r.finished !== null)].map(requestItem));
+}
+
+async function openTask(id, quiet) {
+  let t;
+  if (remote && !quiet) toast("Mac’ten isteniyor.");
+  try { t = await server.task(id); }
+  catch { if (!quiet) toast("Görev okunamadı."); return; }
+  if (quiet && opened !== id) return;  // closed while loading
+  const key = JSON.stringify(t);
+  if (quiet && drawn.sheet === key) return;
+  drawn.sheet = key; opened = id;
+  const done = DONE.includes(t.status), command = `"${state.cli}" approve ${t.id.slice(0, 8)}`;
+  const keep = [...$("sheet").querySelectorAll("details")].map((d) => d.open), top = $("sheet").scrollTop;
+  const step = (name, kind, detail, output) => el("div", { class: "step" }, pip(kind), el("div", {}, name,
+    detail ? el("p", { class: "muted small" }, detail) : null,
+    output ? el("details", {}, el("summary", { class: "small" }, "Çıktı"), el("pre", {}, output)) : null));
+  const fact = (name, value) => value ? [el("dt", {}, name), el("dd", {}, value)] : [];
+  const left = done ? [] : t.planned.slice(t.steps.length);
+  const whole = t.children.length > 0, over = done && t.children.every((c) => DONE.includes(c.status));
+  const bad = over && t.children.some((c) => c.status === "FAILED"), end = Math.max(...t.children.map((c) => c.completed_at || 0));
+  const work = t.children.filter((c) => c.kind !== "manager.report");
+  $("sheet-body").replaceChildren(
+    el("div", { class: "sheet-top" }, el("h2", { id: "sheet-title" }, t.title),
+      el("button", { "aria-label": "Kapat", onclick: () => $("sheet").close() }, icon("close"))),
+    ...[t.parent ? el("button", { class: "back", onclick: () => openTask(t.parent) }, "Bütün işi göster") : null,
+    el("p", { class: "state" }, whole && !over ? [pip("busy"), "Sürüyor"]
+      : bad ? [pip("critical"), "Bitti, ama başarısız olan görev var"] : [pip(look(t)), STATUS[t.status]]),
+    t.status === "WAITING_FOR_APPROVAL" ? remote ? el("div", { class: "box warning" }, "Güvenlik için onay yalnızca Mac’te verilir. AnyDesk ile bağlanıp orada onaylayabilirsiniz.") : el("div", { class: "box warning" },
+      "Güvenlik için onay terminalden verilir. Komut önce ne yapılacağını gösterir, sonra size bir kod sorar.\n\n", el("code", {}, command),
+      el("br"), el("button", { onclick: () => copy(command) }, "Komutu kopyala")) : null,
+    t.error ? el("div", { class: `box ${t.status === "FAILED" ? "critical" : ""}` }, reason(t.error)) : null,
+    el("dl", { class: "facts" }, fact("Görevli", role(t.agent)), fact("Proje", t.project), fact("Cihaz", t.device),
+      fact("Verildi", capital(clock(t.created_at))),
+      fact("Süre", !t.started_at ? null : whole ? (over ? span(end - t.created_at) : timed("since", t.created_at)) : done ? took(t) : timed("since", t.started_at)),
+      fact("Şu an", t.activity && activity(t.activity))),
+    t.results.length ? el("div", { class: "actions left" }, t.results.map((d) => [
+      el("button", { class: "primary", onclick: (e) => openResult(d, e.currentTarget) }, "Sonucu aç"),
+      d.link ? el("a", { class: "button", href: d.link, target: "_blank", rel: "noreferrer" }, "Drive’da aç") : null])) : null,
+    t.report ? [el("h3", {}, "Rapor"), el("div", { class: "box" }, rich(t.report.split("\n--- Kayıtlar ---\n")[0].trim()))] : null,
+    work.length ? [el("h3", {}, "Görevler"), el("div", { class: "list" }, work.map(taskItem))] : null,
+    t.description ? el("div", {}, el("h3", {}, "Ne istendi"), el("div", { class: "box" }, t.description)) : null,
+    el(whole ? "details" : "div", {}, whole ? el("summary", {}, "Planlama adımı") : el("h3", {}, "Adımlar"),
+    el("div", {}, t.steps.map((s) => step(ACTIONS[s.action] || s.action, s.ok ? "good" : "critical", s.detail, s.output)),
+      left.map((a, i) => step(ACTIONS[a] || a, i === 0 && look(t) === "busy" ? "busy" : "wait")))),
+    t.checks.length ? el("h3", {}, "Denetimler") : null,
+    t.checks.length ? el("div", {}, t.checks.map((c) => step(CHECKS[c.check] || c.check, c.ok ? "good" : "critical", c.detail))) : null,
+    t.files.length ? el("h3", {}, "Dosyalar") : null,
+    t.files.length ? el("div", {}, t.files.map((f) => el("p", { class: "small" }, f))) : null,
+    t.log.length ? el("details", {}, el("summary", {}, "Teknik kayıt"),
+      el("pre", {}, t.log.map((r) => `${new Date(r.ts * 1000).toLocaleTimeString("tr-TR")}  ${r.kind}  ${r.text}`).join("\n"))) : null,
+    over && t.request ? el("div", { class: "actions" }, el("button", { onclick: async (e) => {
+      if (await act("/api/again", { id: t.id }, e.currentTarget, "Aynı iş yeniden verildi.")) $("sheet").close();
+    } }, "Yeniden yap")) : null,
+    done ? null : el("div", { class: "actions" }, el("button", { class: "danger", disabled: t.cancel_requested, onclick: async (e) => {
+      const button = e.currentTarget;
+      if (await sure("Görev iptal edilsin mi?", t.title, "Görevi iptal et")) act("/api/cancel", { id: t.id }, button, "İptal istendi.");
+    } }, t.cancel_requested ? "İptal ediliyor" : "Görevi iptal et"))].flat().filter(Boolean));
+  tick();
+  if ($("sheet").open) {
+    [...$("sheet").querySelectorAll("details")].forEach((d, i) => { d.open = !!keep[i]; });
+    $("sheet").scrollTop = top;
+  } else $("sheet").showModal();
+}
+$("sheet").addEventListener("close", () => { opened = null; });
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && e.offsetX < 0) $("sheet").close(); });
+
+/* -- AIs ----------------------------------------------------------------------- */
+const MOOD = { available: "good", working: "busy", low: "warning", blocked: "critical" };
+function provider(p) {
+  return el("article", { class: "card" },
+    el("div", {}, el("div", { class: "head-row" }, el("h3", {}, AI[p.id]),
+      el("span", { class: "muted small" }, [MAKER[p.id], p.usage && p.usage.plan].filter(Boolean).join(" · "))),
+    el("p", { class: "state" }, pip(MOOD[p.state] || "idle"), p.state_text)),
+    quota(p),
+    p.today ? el("p", { class: "small", title: "Yarıda kesilen çalıştırmaların token’ları sayılmaz" },
+      `Bugün ofis için ${p.today.runs} kez çalıştı, ${number(p.today.input_tokens + p.today.output_tokens)} token kullandı.`) : null,
+    p.models.length ? el("details", {}, el("summary", {}, "Son 30 gün"),
+      p.models.map((m) => el("p", { class: "small" }, `${m.model || "Bilinmeyen model"}: ${m.runs} çalıştırma, %${Math.round(m.success * 100)} hatasız, ortalama ${span(m.seconds)}`))) : null,
+    p.error ? el("p", { class: "small" }, `Son okuma başarısız: ${p.error}`) : null,
+    el("div", { class: "foot" }, el("span", { class: "muted small" }, p.read_at ? timed("ago", p.read_at) : "Henüz okunmadı", p.auto ? null : ", yalnızca elle okunur"),
+      el("button", { disabled: p.refreshing, onclick: (e) => act("/api/refresh", { provider: p.id }, e.currentTarget, "Kota okunuyor.") },
+        p.refreshing ? "Okunuyor" : "Yenile")));
+}
+function membership(a) {
+  const usage = a.left_percent === null ? null : { windows: [{ label: "En az kalan", remaining_percent: a.left_percent, resets_at: a.resets_at }] };
+  const text = a.working_on.length ? `Çalışıyor: ${a.working_on.join(", ")}` : a.state === "blocked" ? a.text : AI_STATE[a.state] || a.text;
+  return el("article", { class: "card" },
+    el("div", {}, el("div", { class: "head-row" }, el("h3", {}, AI[a.provider] || a.provider), el("span", { class: "muted small" }, a.device)),
+      el("p", { class: "state" }, pip(MOOD[a.state] || "idle"), text)),
+    usage ? quota({ usage }) : el("p", { class: "small muted" }, "Kotası okunamadı"));
+}
+const memberships = (list) => list.length ? [el("h2", {}, "Diğer bilgisayarlardaki AI’lar"),
+  el("p", { class: "small muted" }, "Kota, o bilgisayarda giriş yaptığınız hesabındır. İki bilgisayarda aynı hesap açıksa kota ortaktır."),
+  el("div", { class: "cards" }, list.map(membership))] : [];
+function sessions(list) {
+  const row = (s) => el("div", { class: "item" }, pip(s.active ? "busy" : "idle"),
+    el("div", { class: "txt" }, el("b", {}, `${AI[s.provider]}: ${s.task || s.project || "belirli bir proje yok"}`),
+      el("span", {}, `${s.active ? "Çalışıyor" : "Bekliyor"} · ${s.source || "Terminal"} · ${s.rss_mb} MB bellek`)),
+    el("div", { class: "end" }, timed("since", s.started_at)));
+  const open = list.filter((s) => !s.service), idle = list.filter((s) => s.service);
+  return [open.length ? el("div", { class: "list" }, open.map(row)) : empty("Açık oturum yok", "VS Code, terminal veya ofis bir AI başlattığında burada görünür."),
+    idle.length ? el("details", {}, el("summary", {}, `Uygulamaların arka plan hizmetleri (${idle.length})`), el("div", { class: "list" }, idle.map(row))) : null];
+}
+
+/* -- files, personal, devices -------------------------------------------------- */
+const size = (n) => n < 1024 ? `${n} B` : n < 1048576 ? `${number(Math.round(n / 1024))} KB` : `${number(n / 1048576)} MB`;
+function files([list, query, device]) {
+  if (!list.length) return query ? empty("Eşleşen dosya yok", "Başka bir ad deneyin.") : empty("Henüz dosya yok", "Görevlerin ürettiği dosyalar burada toplanır.");
+  return el("div", { class: "list" }, list.map((f) => {
+    const name = f.path.split("/").at(-1), folder = f.path.split("/").slice(0, -1).join("/");
+    return el("div", { class: "item" }, el("span", { class: "ext" }, (name.includes(".") ? name.split(".").at(-1) : "–").slice(0, 4).toUpperCase()),
+      el("div", { class: "txt" }, el("b", {}, name), el("span", {}, [folder, f.version > 1 ? `${f.version}. sürüm` : null, size(f.size), f.verified ? "denetlendi" : "denetlenmedi", f.device !== device ? `${f.device} cihazında yapıldı${f.here ? "" : ", yolda"}` : null].filter(Boolean).join(" · ")),
+        el("span", {}, f.task, ", ", timed("ago", f.created_at))),
+      f.here && !remote ? el("button", { class: "reveal", onclick: (e) => act("/api/reveal", { id: f.id }, e.currentTarget, "Klasörde gösterildi.") }, "Klasörde göster")
+        : el("span", { class: "end" }, f.device));
+  }));
+}
+
+const KIND = { meal: "Öğün", workout: "Spor", weight: "Kilo", todo: "Yapılacak" };
+const UNIT = { calories: "kcal", protein_g: "g protein", carbs_g: "g karbonhidrat", fat_g: "g yağ", minutes: "dk", sets: "set", reps: "tekrar", weight_kg: "kg" };
+const localDay = (ts) => { const d = new Date(ts * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function totals([list, today]) {
+  const sum = (rows, k) => rows.reduce((n, r) => n + (r.amounts[k] || 0), 0);
+  const meals = list.filter((r) => r.kind === "meal" && r.day === today), sport = list.filter((r) => r.kind === "workout");
+  const weight = list.filter((r) => "weight_kg" in r.amounts && r.kind === "weight").at(-1);
+  const about = meals.some((r) => r.estimated) ? "bugün, tahmini" : "bugün";
+  const tile = (value, label) => el("div", {}, el("b", { class: "num" }, value), el("span", { class: "muted small" }, label));
+  if (!list.length) return [];
+  return [meals.length ? tile(`${number(sum(meals, "calories"))} kcal`, `Alınan enerji, ${about}`) : null,
+    meals.length ? tile(`${number(sum(meals, "protein_g"))} g`, `Protein, ${about}`) : null,
+    tile(`${number(sum(sport, "minutes"))} dk`, `Spor, son 7 gün, ${sport.length} kayıt`),
+    weight ? tile(`${number(weight.amounts.weight_kg)} kg`, "Son kilo kaydı") : null].filter(Boolean);
+}
+function records(list) {
+  if (!list.length) return empty("Bu hafta kayıt yok", "Yukarıdaki düğmelerle öğün, antrenman veya kilo ekleyin.");
+  return el("div", { class: "list" }, [...list].reverse().map((r) => el("div", { class: "item" }, el("div", { class: "txt" }, el("b", {}, r.title),
+    el("span", {}, [KIND[r.kind] || r.kind, ...Object.entries(r.amounts).map(([k, v]) => `${number(v)} ${UNIT[k] || k}`), r.estimated ? "tahmini" : null].filter(Boolean).join(" · "))),
+  el("div", { class: "end" }, new Date(`${r.day}T12:00`).toLocaleDateString("tr-TR", { weekday: "long" })))));
+}
+const reminders = (list) => list.length ? el("div", { class: "list" }, list.map((r) => el("div", { class: "item" },
+  el("div", { class: "txt" }, el("b", {}, r.text), el("span", {}, capital(clock(r.due)), r.due < now() ? ", zamanı geçti" : "")),
+  el("button", { onclick: (e) => act("/api/reminder", { id: r.id }, e.currentTarget, "Tamamlandı.") }, "Yapıldı"))))
+  : empty("Açık hatırlatma yok", "“Yarın 9’da ... hatırlat” yazmanız yeterli.");
+const DAYS = { mon: "Pazartesi", tue: "Salı", wed: "Çarşamba", thu: "Perşembe", fri: "Cuma", sat: "Cumartesi", sun: "Pazar" };
+function rule(text) {
+  const [a, b] = text.split(" ");
+  if (a === "daily") return `Her gün ${b}`;
+  if (a === "weekdays") return `Hafta içi her gün ${b}`;
+  if (a === "every") return `${parseInt(b, 10)} saatte bir`;
+  return DAYS[a] ? `Her ${DAYS[a]} ${b}` : text;
+}
+const schedules = (list) => list.length ? el("div", { class: "list" }, list.map((s) => el("div", { class: "item" },
+  el("div", { class: "txt" }, el("b", {}, s.request), el("span", {}, `${rule(s.rule)} · sıradaki: ${clock(s.next_run)}`)))))
+  : empty("Yinelenen iş yok", "“Her pazartesi 09:00’da ...” diye başlayan bir iş verin.");
+
+const AI_STATE = { available: "Müsait", working: "Çalışıyor", low: "Müsait, kotası azaldı", blocked: "Kullanılamıyor", unknown: "Durumu bilinmiyor", missing: "Kurulu değil" };
+function aiRow(a) {
+  const busy = a.working_on.length > 0;
+  const left = a.left_percent === null ? null : `${percent(a.left_percent)} kota`;
+  return el("div", {}, pip(busy ? "busy" : MOOD[a.state] || "idle"), el("div", { class: "txt" }, el("b", {}, AI[a.provider] || a.provider),
+    el("span", {}, busy ? `Çalışıyor: ${a.working_on.join(", ")}` : [a.state === "blocked" ? a.text : AI_STATE[a.state] || a.text, left].filter(Boolean).join(", "))));
+}
+function computer(d, here, busy, full) {
+  const h = d.online ? d.health : null, wrong = h ? h.problems : [];
+  const title = d.id === here ? `${d.id} (bu)` : d.id;
+  const facts = h ? [["İşlemci", h.cpu_busy, (v) => `${percent(v)} dolu`], ["Bellek", h.memory_free, (v) => `${percent(v)} boş`],
+    ["Disk", h.disk_free_gb, (v) => `${number(Math.round(v))} GB boş`], ["Ekran kartı", h.gpu_temperature, (v) => `${Math.round(v)} °C`],
+    ["Kart yükü", h.gpu_busy, (v) => percent(v)], ["Kart belleği", h.vram_used_mb, (v) => `${number(v / 1024)} / ${number((h.vram_total_mb || 0) / 1024)} GB dolu`]]
+    .filter(([, v]) => v !== null) : [];
+  const own = d.capabilities.filter((c) => c.startsWith("project:")).map((c) => c.slice(8));
+  return el("article", { class: "card" },
+    el("div", { class: "head-row left" }, pip(!d.online ? "idle" : wrong.length ? "warning" : "good"), el("h3", {}, title),
+      el("span", { class: "muted small" }, d.online ? (wrong.length ? "Açık, dikkat gerekiyor" : "Açık") : ["Kapalı, ", timed("ago", d.seen_at)])),
+    wrong.length ? el("ul", { class: "wrong" }, wrong.map((p) => el("li", {}, p))) : null,
+    busy.length ? el("div", {}, busy.map((t) => el("p", { class: "small" }, `Şu an: ${t.title}`))) : null,
+    h ? el("div", { class: "ais" }, h.ais.length ? h.ais.map(aiRow) : el("p", { class: "small muted" }, "AI bilgisi henüz gelmedi"))
+      : d.online ? el("p", { class: "small muted" }, "Ayrıntı henüz gelmedi. Sürümü eski olabilir.") : null,
+    full && facts.length ? el("dl", { class: "facts" }, facts.flatMap(([name, v, text]) => [el("dt", {}, name), el("dd", {}, text(v))])) : null,
+    full && own.length ? el("p", { class: "small" }, `Sorabileceğiniz projeleriniz: ${own.join(", ")}`) : null,
+    full ? el("p", { class: "small muted" }, [...new Set(d.capabilities.filter((c) => !c.includes(":")).map((c) => SKILLS[c] || c))].join(", ")) : null);
+}
+const computers = (full) => ([list, here, live]) => list.length
+  ? list.map((d) => computer(d, here, live.filter((t) => t.device === d.id), full))
+  : empty("Henüz kayıtlı bilgisayar yok", "Ofisi ilk açtığınızda bu bilgisayar, bağlandıklarında diğerleri burada görünür.");
+function results(list) {
+  if (!list.length) return empty("Henüz sonuç sayfası yok", "Dosya üreten bir iş bitince resimleri, modelleri ve raporu tek sayfada burada açılır.");
+  return [el("h2", {}, "Biten işler"), el("div", { class: "gallery" }, list.map((d) => el("article", {},
+    el("button", { class: "shot", "aria-label": `${d.title} sonucunu aç`, onclick: (e) => openResult(d, e.currentTarget) }, picture(d.id)),
+    el("h3", { class: "clip" }, d.title.replace(/^Rapor: /, "")),
+    el("p", { class: "small muted" }, timed("ago", d.created_at), d.waiting ? " · Drive’a yükleniyor" : d.error ? " · Drive’a yüklenemedi" : ""),
+    d.link ? el("a", { class: "small", href: d.link, target: "_blank", rel: "noreferrer" }, "Drive’da aç") : null)))];
+}
+const looked = new IntersectionObserver((seen) => {
+  for (const { target, isIntersecting } of seen) {
+    if (!isIntersecting) continue;
+    looked.unobserve(target);
+    server.picture(Number(target.dataset.id)).then((src) => { target.src = src; }, () => target.replaceWith(icon("files")));
+  }
+});
+function picture(id) {
+  const img = el("img", { "data-id": id, alt: "" });
+  img.addEventListener("error", () => img.replaceWith(icon("files")));  // a result without a picture
+  looked.observe(img);
+  return img;
+}
+/* On the Mac the browser opens the page. On the tablet it is shown here, in a frame that cannot reach
+   the panel or the keys of this device. */
+async function openResult(d, button) {
+  if (!remote) { act("/api/open", { id: d.id }, button, "Sonuç tarayıcıda açıldı."); return; }
+  button.disabled = true;
+  toast("Sayfa Mac’ten alınıyor.");
+  try {
+    const frame = el("iframe", { sandbox: "allow-scripts", title: d.title });
+    frame.srcdoc = await server.page(d.id);
+    $("page").querySelector("h2").textContent = d.title.replace(/^Rapor: /, "");
+    $("page").querySelector(".frame").replaceChildren(frame);
+    $("page").showModal();
+  } catch (e) { toast(`Açılamadı: ${e.message}`); }
+  button.disabled = false;
+}
+$("page").querySelector("button").addEventListener("click", () => $("page").close());
+$("page").addEventListener("close", () => $("page").querySelector(".frame").replaceChildren());
+function gpu(g) {
+  const known = (value, unit) => value === null ? "bilinmiyor" : `${Math.round(value)}${unit}`;
+  const note = `${g.name || "Model bilinmiyor"} · sıcaklık ${known(g.temperature, " °C")} · kullanım ${g.busy_percent === null ? "bilinmiyor" : percent(g.busy_percent)}`;
+  if (g.used_mb === null || !g.total_mb) return el("div", { class: "meter" },
+    el("div", { class: "line" }, "Ekran kartı belleği", el("b", {}, "Bilinmiyor")), el("div", { class: "note" }, note));
+  const left = 100 - 100 * g.used_mb / g.total_mb;
+  return meter("Ekran kartı belleği", left, `${percent(left)} boş`, `${number(g.used_mb / 1024)} / ${number(g.total_mb / 1024)} GB dolu · ${note}`);
+}
+function machine(m) {
+  return [meter("İşlemci", m.cpu_free_percent, `${percent(m.cpu_free_percent)} boş`, `${m.cpu_count} çekirdeğin ortalaması`),
+    m.memory_free_percent === null ? el("p", {}, "Bellek okunamadı") : meter("Bellek", m.memory_free_percent, `${percent(m.memory_free_percent)} boş`,
+      `Toplam ${m.memory_total_gb} GB${m.swap_used_gb === null ? "" : `, diske taşan ${number(m.swap_used_gb)} GB`}`),
+    meter("Dahili disk", m.disk_free_percent, `${number(m.disk_free_gb)} GB boş`, `Diskin ${percent(m.disk_free_percent)} kadarı boş`),
+    m.gpu && gpu(m.gpu),
+    !m.data_online ? el("div", { class: "meter" }, el("div", { class: "line" }, m.data_name, el("b", {}, "Bağlı değil")))
+      : m.ssd_free_gb !== null && meter(m.data_name, m.ssd_free_percent, `${number(m.ssd_free_gb)} GB boş`, `Diskin ${percent(m.ssd_free_percent)} kadarı boş`)].filter(Boolean);
+}
+
+/* -- the tablet ---------------------------------------------------------------- */
+let invitation = null;  // only while it is shown; it holds the keys
+function tablet(t) {
+  if (remote || !t.possible) return [];
+  const invite = async (e) => {
+    const button = e.currentTarget;
+    if (t.on && !await sure("Yeni bir cihaz bağlansın mı?", "Şu an bağlı olan cihazın bağlantısı kesilir. Aynı anda tek cihaz bağlı olabilir.", "Yeni cihaz bağla")) return;
+    button.disabled = true;
+    try { invitation = await server.act("/api/tablet", { on: true }); } catch (x) { toast(`Olmadı: ${x.message}`); }
+    button.disabled = false; drawn.tablet = null; await load();
+  };
+  const off = async (e) => {
+    const button = e.currentTarget;
+    if (await sure("Cihazın bağlantısı kesilsin mi?", "Yeniden bağlamak için kodu tekrar okutmanız gerekir.", "Bağlantıyı kes")) act("/api/tablet", { on: false }, button, "Bağlantı kesildi.");
+  };
+  return [el("h2", {}, "iPad ve telefon"), invitation
+    ? el("div", { class: "card" }, el("div", { class: "pairing" }, invitation.code ? el("img", { src: invitation.code, alt: "Bağlantı kodu" }) : null,
+      el("div", { class: "txt" }, el("h3", {}, "Kodu iPad’in kamerasıyla okutun"),
+        el("p", {}, "Çıkan bağlantıyı Safari’de açın, sonra Paylaş düğmesinden “Ana Ekrana Ekle” deyin."),
+        el("p", { class: "small muted" }, "Bu kod ofisinizin anahtarıdır. Kimseye göstermeyin, ekran görüntüsünü paylaşmayın."),
+        el("div", { class: "actions left" }, el("button", { class: "primary", onclick: () => { invitation = null; drawn.tablet = null; render(); } }, "Bitti"),
+          el("button", { onclick: () => copy(invitation.address, "Kopyalandı. Yalnızca kendi cihazınızda açın.") }, "Adresi kopyala")))))
+    : el("div", { class: "card" }, el("p", {}, t.on ? "Bir cihaz bağlı. Paneli oradan da kullanabilirsiniz." : "Bu paneli iPad’inizde veya telefonunuzda da kullanın: iş verin, izleyin, sonuçları açın."),
+      el("div", { class: "actions left" }, el("button", { class: t.on ? null : "primary", onclick: invite }, t.on ? "Başka cihaz bağla" : "iPad veya telefon bağla"),
+        t.on ? el("button", { onclick: off }, "Bağlantıyı kes") : null))];
+}
+
+/* -- switches ------------------------------------------------------------------ */
+async function power(button) {
+  const on = !state.worker;
+  const running = state.tasks.some((t) => ["RUNNING", "ASSIGNED"].includes(t.status));
+  if (!on && !await sure("Ofis kapatılsın mı?", running ? "Süren iş yarıda kesilir. Tekrarı güvenli değilse başarısız sayılır." : "Yeni görevler, ofisi yeniden açana kadar bekler.", "Ofisi kapat")) return;
+  await act("/api/worker", { on }, button, on ? "Ofis açıldı." : "Ofis kapanıyor.");
+}
+$("power").addEventListener("click", (e) => power(e.currentTarget));
+$("stop").addEventListener("click", async (e) => {
+  const button = e.currentTarget;
+  if (state.stopped) { act("/api/resume", {}, button, "Durdurma kaldırıldı."); return; }
+  if (await sure("Her şey durdurulsun mu?", "Çalışan görev hemen sonlandırılır ve yenisi alınmaz.", "Acil durdur"))
+    act("/api/stop", {}, button, "Durduruldu.");
+});
+
+/* -- drawing it all ------------------------------------------------------------ */
+function render() {
+  if (!state) return;
+  const s = state;
+  s.requests = requests(s.tasks);
+  const shut = !s.worker || s.stopped;
+  const [title, sub] = headline(s);
+  $("headline").textContent = title; $("sub").textContent = sub;
+  document.body.classList.toggle("shut", shut);
+  const power_ = $("power"), stop = $("stop");
+  power_.hidden = s.stopped || !!remote; power_.textContent = s.worker ? "Ofisi kapat" : "Ofisi aç"; power_.className = s.worker ? "ghost" : "light";
+  stop.hidden = (!s.stopped && !s.worker) || (s.stopped && !!remote);  // starting again needs the Mac
+  stop.textContent = s.stopped ? "Durdurmayı kaldır" : "Acil durdur"; stop.className = s.stopped ? "light" : "ghost";
+  const waiting = s.tasks.filter((t) => t.status === "WAITING_FOR_APPROVAL").length;
+  $("n-tasks").hidden = !waiting; $("n-tasks").textContent = waiting; $("n-tasks").title = "Onayınızı bekleyen görev";
+  document.title = waiting ? `(${waiting}) AI OFFICE` : "AI OFFICE";  // the Mac app shows the number on its icon
+
+  draw("desks", [s.providers, shut, elsewhere(s), s.sessions.map((x) => [x.provider, x.pid, x.active, x.task])], () => s.providers.map((p) => worker(p, shut)));
+  draw("attention", [s.tasks.map((t) => [t.id, t.status]), s.providers, s.machine.disk_free_gb, s.machine.data_online], () => attention(s));
+  const live = inOrder(s.requests), past = s.requests.filter((r) => r.finished !== null).sort((a, b) => b.finished - a.finished);
+  draw("jobs", s.jobs, (list) => list.map(job));
+  draw("now", live.slice(0, 6), (list) => list.length ? el("div", { class: "list" }, list.map(requestItem)) : empty("Süren iş yok", "Verdiğiniz işlerin ilerleyişi burada görünür."));
+  draw("recent", past.slice(0, 5), (list) => list.length ? el("div", { class: "list" }, list.map(requestItem)) : empty("Henüz biten iş yok", "Sonuçlar burada toplanır."));
+  drawChat(s);
+  draw("filter", [filter, s.requests.map((r) => [r.finished, r.current.status])], () => filters(s));
+  draw("tasks", [s.requests.filter(FILTERS[filter][1])], tasks);
+  draw("providers", s.providers, (list) => list.map(provider));
+  $("ai-here").textContent = `Bu bilgisayarda (${s.device}) giriş yaptığınız hesaplar`;
+  draw("memberships", elsewhere(s), memberships);
+  draw("sessions", s.sessions, sessions);
+  const query = $("find").value.trim().toLocaleLowerCase("tr-TR");
+  draw("files", [s.files.filter((f) => `${f.path} ${f.task}`.toLocaleLowerCase("tr-TR").includes(query)), query, s.device], files);
+  draw("totals", [s.records, localDay(s.now)], totals);
+  draw("records", s.records, records);
+  draw("reminders", s.reminders, reminders);
+  draw("schedules", s.schedules, schedules);
+  const working = s.tasks.filter((t) => look(t) === "busy").map((t) => ({ id: t.id, title: t.title, device: t.device }));
+  // Old news about a computer is worse than none.
+  const seen = s.devices.map(({ health_at, ...d }) => ({ ...d, seen_at: d.online ? 0 : d.seen_at, health: health_at > now() - 300 ? d.health : null }));
+  draw("devices", [seen, s.device, working], computers(true));
+  draw("computers", [seen, s.device, working], computers(false));
+  draw("results", s.results, results);
+  draw("machine", s.machine, machine);
+  draw("tablet", s.tablet, tablet);
+  tick();
+}
+function route() {
+  if (location.hash.startsWith("#p=")) return;  // an invitation, see remote.js
+  const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  for (const v of VIEWS) $(`v-${v}`).hidden = v !== name;
+  for (const a of document.querySelectorAll("nav a")) a.getAttribute("href") === `#${name}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  $("main").scrollTop = 0;
+  if (name === "chat") $("log").scrollTop = $("log").scrollHeight;
+}
+function trouble(text) { $("banner").hidden = !text; $("banner").textContent = text; }
+
+let loading = false;
+async function load() {
+  if (loading) return;
+  loading = true;
+  const old = () => lastOk ? `Son bilgi ${new Date(lastOk).toLocaleTimeString("tr-TR")}` : "";
+  try {
+    const found = await server.state();
+    if (!remote) skew = found.state.now - Date.now() / 1000;
+    state = found.state;
+    lastOk = found.at;
+    const late = remote && now() - state.now > 60;
+    $("fresh").textContent = late ? old() : "Canlı";
+    trouble(late ? `Mac’e ulaşılamıyor, ofis veya internet kapalı olabilir. Gördükleriniz ${span(now() - state.now)} öncesine ait.` : "");
+  } catch (e) {
+    $("fresh").textContent = old();
+    trouble(e.message === "connecting" ? "" : remote ? "Mac henüz yanıt vermedi. Ofisin açık olduğuna bakın."
+      : "Panele ulaşılamıyor, gördükleriniz eski olabilir. Paneli yeniden açın.");
+  }
+  loading = false;
+  render();
+  if (opened) openTask(opened, true);
+}
+for (const [id, list] of Object.entries(IDEAS)) $(id).replaceChildren(...chips(list, id === "chips-home" ? "ask-home" : "ask-chat"));
+$("find").addEventListener("input", render);
+addEventListener("hashchange", route);
+route();
+load();
+setInterval(tick, 1000);
+setInterval(() => { if (!document.hidden) load(); }, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
