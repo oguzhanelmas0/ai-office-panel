@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-95w/3l8qtesaWAJRNcsdpthfUhaRuoIqr9+/BMcAKx4=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2eLGxfVQ6llknkhvqQ62OHZ5YfoNez2C8k7zCOiv9XI=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -264,7 +264,7 @@ dialog::backdrop { background: #000c; }
 /* -- narrower ---------------------------------------------------------------- */
 nav a em { font-style: normal; }
 @media (max-width: 1000px) {
-  .app { grid-template-columns: 92px minmax(0, 1fr); }
+  .app { grid-template-columns: 104px minmax(0, 1fr); }
   nav { padding: 16px 8px; }
   .brand { padding: 0 0 14px; gap: 7px; } .brand b { display: none; } .mark { width: 60px; height: 53px; } .word { width: 66px; height: 11px; }
   nav a { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 2px; min-height: 60px; font-size: 13px; }
@@ -304,7 +304,7 @@ nav a em { font-style: normal; }
 #leave:not([hidden]) { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 #leave svg { width: 20px; height: 20px; }
 @media (max-width: 1000px) { nav #leave { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 2px; font-size: 13px; } }
-@media (max-width: 640px) { nav #leave { display: none; } }  /* there it is under Bilgisayarlar */
+@media (max-width: 640px) { nav #leave:not([hidden]) { display: none; } .remote nav { padding-left: max(4px, env(safe-area-inset-left)); } }  /* there it is under Bilgisayarlar */
 </style>
 </head>
 <body>
@@ -869,6 +869,9 @@ for (const kind of ["dragover", "drop"]) addEventListener(kind, (e) => e.prevent
 /* -- words --------------------------------------------------------------------- */
 const AI = { claude: "Claude", codex: "Codex", antigravity: "Antigravity" };
 const MAKER = { claude: "Anthropic", codex: "OpenAI", antigravity: "Google Gemini" };
+/* "claude-2" is a second account of the same AI. */
+const vendor = (id) => id.split("-")[0];
+const aiName = (id) => !AI[vendor(id)] ? id : id === vendor(id) ? AI[id] : `${AI[vendor(id)]} (${id.slice(vendor(id).length + 1)})`;
 const STATUS = {
   PENDING: "Hazırlanıyor", QUEUED: "Sırada", ASSIGNED: "Başlıyor", RUNNING: "Çalışıyor", PAUSED: "Duraklatıldı",
   WAITING_FOR_DEPENDENCY: "Önceki görevi bekliyor", WAITING_FOR_APPROVAL: "Onayınızı bekliyor",
@@ -941,7 +944,7 @@ function flow(tasks) {
     list.map((t) => el("button", { class: `part ${look(t)}`, onclick: () => openTask(t.id) },
       el("span", { class: "state" }, pip(look(t)), el("span", { class: "small" }, STATUS[t.status])),
       el("b", {}, t.title),
-      el("span", { class: "small muted" }, [t.device, AI[t.ai], role(t.agent)].filter(Boolean).join(" · ")),
+      el("span", { class: "small muted" }, [t.device, t.ai && aiName(t.ai), role(t.agent)].filter(Boolean).join(" · ")),
       t.status === "FAILED" && t.error ? el("span", { class: "small clip" }, reason(t.error)) : null,
       el("span", { class: "small muted" }, DONE.includes(t.status) ? took(t) : t.started_at ? timed("since", t.started_at) : null))))));
 }
@@ -1019,7 +1022,7 @@ function worker(p, shut) {
   const at = mine.find((s) => s.active);
   return el("a", { class: "worker", href: "#ai" },
     el("div", { class: "who" }, pip(shut && p.state === "available" ? "idle" : MOOD[p.state] || "idle"),
-      el("div", {}, el("h3", {}, AI[p.id]),
+      el("div", {}, el("h3", {}, aiName(p.id)),
         el("p", { class: "muted small" }, at ? [`${at.task || at.project || "Bir oturum"}, `, timed("since", at.started_at)] : p.state_text))),
     p.usage ? el("div", { class: "quotas" }, quota(p))
       : el("p", { class: "small muted" }, p.auto ? "Kota bilgisi okunuyor" : "Kotayı görmek için AI’lar bölümünden okutun"),
@@ -1050,9 +1053,9 @@ function attention(s) {
   if (failed.length === 1) add("critical", "Bir iş başarısız oldu", failed[0].title, "Nedenine bak", () => openTask(failed[0].id), last);
   else if (failed.length) add("critical", `${failed.length} iş başarısız oldu`, "Son 12 saat içinde", "Göster", () => { filter = "failed"; location.hash = "tasks"; render(); }, last);
   for (const p of s.providers) {
-    if (p.state === "blocked") add("", `${AI[p.id]} şu an kullanılamıyor`, p.state_text);
+    if (p.state === "blocked") add("", `${aiName(p.id)} şu an kullanılamıyor`, p.state_text);
     const ends = p.usage && p.usage.login_expires_at;
-    if (ends && ends > now() && ends - now() < 7 * 86400) add("", `${AI[p.id]} oturumu yakında bitiyor`, `${capital(clock(ends))} sonrasında yeniden giriş yapmanız gerekecek.`);
+    if (ends && ends > now() && ends - now() < 7 * 86400) add("", `${aiName(p.id)} oturumu yakında bitiyor`, `${capital(clock(ends))} sonrasında yeniden giriş yapmanız gerekecek.`);
   }
   if (!s.machine.data_online) add("critical", `${s.machine.data_name} bağlı değil`, "Geri gelene kadar dosya isteyen görevler başlamaz.");
   if (s.machine.disk_free_gb < s.min_disk_gb + 4) add(s.machine.disk_free_gb < s.min_disk_gb ? "critical" : "",
@@ -1212,8 +1215,8 @@ $("sheet").addEventListener("click", (e) => { if (e.target === $("sheet") && e.o
 const MOOD = { available: "good", working: "busy", low: "warning", blocked: "critical" };
 function provider(p) {
   return el("article", { class: "card" },
-    el("div", {}, el("div", { class: "head-row" }, el("h3", {}, AI[p.id]),
-      el("span", { class: "muted small" }, [MAKER[p.id], p.usage && p.usage.plan].filter(Boolean).join(" · "))),
+    el("div", {}, el("div", { class: "head-row" }, el("h3", {}, aiName(p.id)),
+      el("span", { class: "muted small" }, [MAKER[vendor(p.id)], p.usage && p.usage.plan].filter(Boolean).join(" · "))),
     el("p", { class: "state" }, pip(MOOD[p.state] || "idle"), p.state_text)),
     quota(p),
     p.today ? el("p", { class: "small", title: "Yarıda kesilen çalıştırmaların token’ları sayılmaz" },
@@ -1229,7 +1232,7 @@ function membership(a) {
   const usage = a.left_percent === null ? null : { windows: [{ label: "En az kalan", remaining_percent: a.left_percent, resets_at: a.resets_at }] };
   const text = a.working_on.length ? `Çalışıyor: ${a.working_on.join(", ")}` : a.state === "blocked" ? a.text : AI_STATE[a.state] || a.text;
   return el("article", { class: "card" },
-    el("div", {}, el("div", { class: "head-row" }, el("h3", {}, AI[a.provider] || a.provider), el("span", { class: "muted small" }, a.device)),
+    el("div", {}, el("div", { class: "head-row" }, el("h3", {}, aiName(a.provider)), el("span", { class: "muted small" }, a.device)),
       el("p", { class: "state" }, pip(MOOD[a.state] || "idle"), text)),
     usage ? quota({ usage }) : el("p", { class: "small muted" }, "Kotası okunamadı"));
 }
@@ -1238,7 +1241,7 @@ const memberships = (list) => list.length ? [el("h2", {}, "Diğer bilgisayarlard
   el("div", { class: "cards" }, list.map(membership))] : [];
 function sessions(list) {
   const row = (s) => el("div", { class: "item" }, pip(s.active ? "busy" : "idle"),
-    el("div", { class: "txt" }, el("b", {}, `${AI[s.provider]}: ${s.task || s.project || "belirli bir proje yok"}`),
+    el("div", { class: "txt" }, el("b", {}, `${aiName(s.provider)}: ${s.task || s.project || "belirli bir proje yok"}`),
       el("span", {}, `${s.active ? "Çalışıyor" : "Bekliyor"} · ${s.source || "Terminal"} · ${s.rss_mb} MB bellek`)),
     el("div", { class: "end" }, timed("since", s.started_at)));
   const open = list.filter((s) => !s.service), idle = list.filter((s) => s.service);
@@ -1301,7 +1304,7 @@ const AI_STATE = { available: "Müsait", working: "Çalışıyor", low: "Müsait
 function aiRow(a) {
   const busy = a.working_on.length > 0;
   const left = a.left_percent === null ? null : `${percent(a.left_percent)} kota`;
-  return el("div", {}, pip(busy ? "busy" : MOOD[a.state] || "idle"), el("div", { class: "txt" }, el("b", {}, AI[a.provider] || a.provider),
+  return el("div", {}, pip(busy ? "busy" : MOOD[a.state] || "idle"), el("div", { class: "txt" }, el("b", {}, aiName(a.provider)),
     el("span", {}, busy ? `Çalışıyor: ${a.working_on.join(", ")}` : [a.state === "blocked" ? a.text : AI_STATE[a.state] || a.text, left].filter(Boolean).join(", "))));
 }
 function computer(d, here, busy, full) {
@@ -1321,7 +1324,7 @@ function computer(d, here, busy, full) {
       : d.online ? el("p", { class: "small muted" }, "Ayrıntı henüz gelmedi. Sürümü eski olabilir.") : null,
     full && facts.length ? el("dl", { class: "facts" }, facts.flatMap(([name, v, text]) => [el("dt", {}, name), el("dd", {}, text(v))])) : null,
     full && own.length ? el("p", { class: "small" }, `Sorabileceğiniz projeleriniz: ${own.join(", ")}`) : null,
-    full ? el("p", { class: "small muted" }, [...new Set(d.capabilities.filter((c) => !c.includes(":")).map((c) => SKILLS[c] || c))].join(", ")) : null);
+    full ? el("p", { class: "small muted" }, [...new Set(d.capabilities.filter((c) => !c.includes(":")).map((c) => SKILLS[c] || aiName(c)))].join(", ")) : null);
 }
 const computers = (full) => ([list, here, live]) => list.length
   ? list.map((d) => computer(d, here, live.filter((t) => t.device === d.id), full))
