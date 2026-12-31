@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2eLGxfVQ6llknkhvqQ62OHZ5YfoNez2C8k7zCOiv9XI=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GmcXrrrPfta9ZZGlcN91xseHkGKryxtTo9yl6Zbg968=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -883,7 +883,7 @@ const LOOK = { RUNNING: "busy", ASSIGNED: "busy", COMPLETED: "good", FAILED: "cr
 const look = (t) => LOOK[t.status] || "wait";
 const DONE = ["COMPLETED", "FAILED", "CANCELLED"];
 const ACTIONS = {
-  "app.launch": "Uygulamayı aç", "app.quit": "Uygulamayı kapat", "picture.make": "Görsel üret", "film.make": "Film yap", "fusion.make": "Fusion'da çiz", "app.list": "Açık uygulamaları listele", "file.create": "Dosya oluştur",
+  "app.launch": "Uygulamayı aç", "app.quit": "Uygulamayı kapat", "picture.make": "Görsel üret", "film.make": "Film yap", "clip.make": "Hareketli klip üret", "motion.make": "Animasyonlu film çiz", "web.read": "İnternette oku", "web.act": "Sitede değişiklik yap", "session.tell": "Açık Claude oturumuna yaz", "fusion.make": "Fusion'da çiz", "app.list": "Açık uygulamaları listele", "file.create": "Dosya oluştur",
   "command.run": "Komut çalıştır", "screen.capture": "Ekran görüntüsü al", "ai.run": "AI ile çalış",
   "gui.run": "Uygulamayı ekrandan kullan", "manager.plan": "İşi planla", "manager.report": "Raporu yaz",
   "personal.report": "Kişisel raporu hazırla", "job.prepare": "İş klasörünü hazırla",
@@ -895,7 +895,7 @@ const CHECKS = {
 const SKILLS = {
   terminal: "Terminal", files: "Dosya", apps: "Uygulama açma", screen: "Ekran görüntüsü", computer_use: "Ekran kullanma",
   gui: "Ekran kullanma", claude: "Claude", codex: "Codex", antigravity: "Antigravity", claude_code: "Claude", ai: "AI çalıştırma", media: "Video ve görsel", ffmpeg: "Video ve görsel",
-  ros2: "ROS 2", gazebo: "Gazebo", pictures: "Görsel üretme", film: "Video yapma", speech: "Seslendirme", cad: "3B tasarım", fusion: "Fusion (bulutta)", fea: "Mukavemet analizi", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
+  ros2: "ROS 2", gazebo: "Gazebo", pictures: "Görsel üretme", film: "Video yapma", motion: "Animasyonlu film", speech: "Seslendirme", cad: "3B tasarım", fusion: "Fusion (bulutta)", browser: "Chrome'da okuma", search: "İnternette arama", sessions: "Açık Claude'lara yazma", fea: "Mukavemet analizi", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
 };
 const ROLES = {
   "AI Project Manager": "Proje yöneticisi", "AI Systems Engineer": "Sistem mühendisi", "AI System Administrator": "Sistem yöneticisi", "AI Quality Assurance Engineer": "Kalite denetçisi",
@@ -903,7 +903,7 @@ const ROLES = {
   "AI Research Assistant": "Araştırmacı", "AI Software Engineer": "Yazılımcı", "AI Frontend Developer": "Arayüz geliştirici", "AI Mobile Developer": "Mobil geliştirici",
   "AI DevOps Engineer": "DevOps mühendisi", "AI Software Tester": "Test uzmanı", "AI Robotics Engineer": "Robotik mühendisi", "AI Simulation Engineer": "Simülasyon mühendisi",
   "AI Machine Learning and Vision Engineer": "Yapay öğrenme mühendisi", "AI Mechanical Design Engineer": "Mekanik tasarımcı", "AI Electronics and PCB Engineer": "Elektronik ve PCB tasarımcısı",
-  "AI Technical Documentation Engineer": "Teknik yazar", "AI Content Writer": "İçerik yazarı", "AI Video Producer": "Video yapımcısı", "AI Graphic Designer": "Grafik tasarımcı",
+  "AI Technical Documentation Engineer": "Teknik yazar", "AI Content Writer": "İçerik yazarı", "AI Video Producer": "Video yapımcısı", "AI Graphic Designer": "Grafik tasarımcı", "AI Web and Social Media Manager": "Site ve sosyal medya sorumlusu",
 };
 const role = (title) => ROLES[title] || title;
 const reason = (error) => error && error.replace(/^\w*(Error|Exception|Fault|Expired): /, "");
