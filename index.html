@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2xL6B6j1eLg/0DzHBWr9aCR/P3/O5x2nQ5oIe6iOcYk=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-95w/3l8qtesaWAJRNcsdpthfUhaRuoIqr9+/BMcAKx4=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -200,6 +200,8 @@ button.item:hover { background: var(--soft); }
 .back { margin-top: 10px; }
 .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
 .seg button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.new-password { display: grid; gap: 10px; max-width: 420px; }
+.new-password input { min-height: 46px; padding: 0 16px; border-radius: 9px; border: 1px solid #454545; background: var(--page); }
 input[type="search"] { width: 100%; max-width: 420px; min-height: 46px; padding: 0 16px; border-radius: 9px; border: 1px solid #454545; background: var(--soft); margin: 18px 0; -webkit-appearance: none; }
 .totals { display: flex; flex-wrap: wrap; gap: 18px 44px; margin-top: 26px; }
 .totals b { display: block; font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
@@ -245,7 +247,7 @@ dialog::backdrop { background: #000c; }
 .box button { margin-top: 12px; background: #0006; }
 .step { display: flex; gap: 12px; padding: 8px 0; }
 .step > div { flex: 1; overflow-wrap: anywhere; }
-#toasts:popover-open { position: fixed; inset: auto auto 104px 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: max-content; max-width: calc(100% - 32px); z-index: 5; }
+#toasts:popover-open { position: fixed; inset: auto auto 104px 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: max-content; max-width: calc(100% - 32px); height: max-content; align-content: end; z-index: 5; }
 .toast { background: var(--ink); color: var(--page); border-radius: 9px; padding: 11px 20px; }
 
 #page { width: min(1100px, 100%); height: 100%; max-width: none; max-height: none; padding: 16px 0 0; border-radius: 0; }
@@ -297,21 +299,28 @@ nav a em { font-style: normal; }
 .remote body { padding-top: env(safe-area-inset-top); background: var(--page); }
 .remote .app { background: var(--page); }
 .remote nav { padding-left: max(12px, env(safe-area-inset-left)); }
+.pair-card [hidden] { display: none; }
+.pair-card .link { flex-basis: 100%; border: 0; background: none; color: var(--ink-2); text-align: left; padding: 6px 0; }
+#leave:not([hidden]) { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+#leave svg { width: 20px; height: 20px; }
+@media (max-width: 1000px) { nav #leave { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 2px; font-size: 13px; } }
+@media (max-width: 640px) { nav #leave { display: none; } }  /* there it is under Bilgisayarlar */
 </style>
 </head>
 <body>
-<div id="pairing" hidden>
+<div id="pairing">
   <div class="pair-card">
     <svg class="mark" aria-hidden="true"><use href="#wolf"/></svg>
     <h1>AI OFFICE</h1>
-    <p id="pair-text">Bu cihaz henüz ofise bağlı değil. Mac’teki AI OFFICE uygulamasında Bilgisayarlar bölümünü açın, “iPad veya telefon bağla” deyip çıkan kodu bu cihazın kamerasıyla okutun.</p>
+    <p id="pair-text" role="status"></p>
     <ol id="install" hidden>
       <li>Safari’de <b>Paylaş</b> düğmesine dokunun.</li>
       <li><b>Ana Ekrana Ekle</b> seçeneğini seçin.</li>
       <li>Bundan sonra ana ekrandaki <b>AI OFFICE</b> simgesinden açın.</li>
       <li class="plain"><button type="button" id="pair-browser">Şimdilik tarayıcıda aç</button></li>
     </ol>
-    <form><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Bağlantı adresini yapıştırın" aria-label="Bağlantı adresi"><button class="primary" type="submit">Bağla</button></form>
+    <form id="enter-form" hidden><input type="text" autocomplete="username" value="AI OFFICE" hidden><input id="password" type="password" autocomplete="current-password" required placeholder="Parola" aria-label="Parola"><button id="enter" class="primary" type="submit">Giriş yap</button><button type="button" id="forgot" class="link">Parolamı unuttum</button></form>
+    <form id="pair-form" hidden><input id="pair-link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Bağlantı adresini yapıştırın" aria-label="Bağlantı adresi"><button class="primary" type="submit">Bağla</button></form>
   </div>
 </div>
 
@@ -329,6 +338,7 @@ nav a em { font-style: normal; }
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4M8 9l2 2-2 2M12.500 13H16"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 4v8M7 7a7 7 0 1 0 10 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
   <symbol id="i-no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
@@ -349,6 +359,7 @@ nav a em { font-style: normal; }
     <a href="#me"><svg><use href="#i-me"/></svg><span>Kişisel</span></a>
     <a href="#devices"><svg><use href="#i-devices"/></svg><span>Bilgisayar<em>lar</em></span></a>
     <p id="fresh" role="status"></p>
+    <button id="leave" type="button" hidden><svg aria-hidden="true"><use href="#i-lock"/></svg><span>Çıkış yap</span></button>
   </nav>
 
   <main id="main">
@@ -458,15 +469,19 @@ nav a em { font-style: normal; }
 /* The panel away from the Mac. Same page, but `remoteOffice` takes the place of the local server:
    signed and encrypted documents through the relay, see src/aioffice/remote.py. */
 window.remoteOffice = (() => {
-  const SAVED = "aioffice-tablet", PIECE = 750000, MAX_UPLOAD = 25e6;
+  const SAVED = "aioffice-tablet", PIECE = 750000, MAX_UPLOAD = 25e6, ROUNDS = 600000, IDLE = 15 * 60000;
   const bytes = (text) => new TextEncoder().encode(text);
   const load = () => { try { return JSON.parse(localStorage.getItem(SAVED)); } catch { return null; } };
-  let me = load();              // {u, a, t, k, n, sent, seen}: address, public key, token, secret key, name
+  let saved = load();           // {p, sent, seen}: the invitation, still encrypted, and two counters
+  const old = !!saved && !saved.p;  // from before there was a password, with readable keys
+  if (old) { localStorage.removeItem(SAVED); saved = null; }
+  let me = null;                // {u, a, t, k, n}: address, public key, token, secret key, name. Only in memory
+  let touched = Date.now();
   let state = null, stateAt = 0, begun = Date.now(), refused = false;
   const waiting = new Map();    // id -> {path, body, done, fail}: asked, not yet answered
   const pictures = new Map();
 
-  const save = () => localStorage.setItem(SAVED, JSON.stringify(me));
+  const save = () => localStorage.setItem(SAVED, JSON.stringify(saved));
   const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const id = () => hex(crypto.getRandomValues(new Uint8Array(16)));
   function toBase64(data) {
@@ -481,8 +496,8 @@ window.remoteOffice = (() => {
   };
 
   /* -- encryption, the same as seal() and unseal() in remote.py -- */
-  async function mix(nonce, data) {
-    const secret = await (await hmac(bytes(me.k), "SHA-512"))(bytes("aioffice panel encryption"));
+  async function mix(key, nonce, data) {
+    const secret = await (await hmac(bytes(key), "SHA-512"))(bytes("aioffice panel encryption"));
     const sign = await hmac(secret, "SHA-512"), out = new Uint8Array(data.length);
     const block = async (n) => {
       const input = new Uint8Array(nonce.length + 4);
@@ -497,14 +512,13 @@ window.remoteOffice = (() => {
   const through = async (data, stream) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer());
   async function seal(document_) {
     const nonce = crypto.getRandomValues(new Uint8Array(16));
-    const data = await mix(nonce, await through(bytes(JSON.stringify(document_)), new CompressionStream("deflate")));
+    const data = await mix(me.k, nonce, await through(bytes(JSON.stringify(document_)), new CompressionStream("deflate")));
     const whole = new Uint8Array(16 + data.length);
     whole.set(nonce); whole.set(data, 16);
     return toBase64(whole);
   }
-  async function unseal(text) {
-    const raw = fromBase64(text);
-    return JSON.parse(new TextDecoder().decode(await through(await mix(raw.subarray(0, 16), raw.subarray(16)), new DecompressionStream("deflate"))));
+  async function unseal(key, raw) {
+    return JSON.parse(new TextDecoder().decode(await through(await mix(key, raw.subarray(0, 16), raw.subarray(16)), new DecompressionStream("deflate"))));
   }
   const signature = async (box, seq, text) => hex(await (await hmac(bytes(me.k), "SHA-256"))(bytes(`${box}\n${seq}\n${text}`)));
 
@@ -514,7 +528,7 @@ window.remoteOffice = (() => {
     if (me.a) headers.apikey = me.a;
     const r = await fetch(`${me.u.replace(/\/$/, "")}/rest/v1/rpc/${name}`, { method: "POST", headers, cache: "no-store",
       body: JSON.stringify({ p_token: me.t, ...args }), signal: AbortSignal.timeout(20000) });
-    if (r.status === 401 || r.status === 403) { refused = true; ask("Bu cihazın bağlantısı kaldırılmış. Mac’teki uygulamadan yeniden bağlayın."); throw new Error("refused"); }
+    if (r.status === 401 || r.status === 403) { refused = true; ask("pair", "Bu cihazın bağlantısı kaldırılmış. Mac’teki uygulamadan yeniden bağlayın."); throw new Error("refused"); }
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const said = await r.text();
     return said ? JSON.parse(said) : null;
@@ -526,7 +540,7 @@ window.remoteOffice = (() => {
     try {
       do {
         again = false;
-        me.sent = Math.max((me.sent || 0) + 1, Date.now()); save();
+        saved.sent = Math.max((saved.sent || 0) + 1, Date.now()); save();
         const asks = [], limit = 1.3e6; let size = 0;
         for (const [key, w] of waiting) {
           size += w.size;
@@ -535,18 +549,18 @@ window.remoteOffice = (() => {
         }
         const text = JSON.stringify({ v: 1, sealed: await seal({ looking: !document.hidden, at: Date.now() / 1000, asks }) });
         const box = `from:${me.n}`;
-        await call("aio_put", { p_box: box, p_seq: me.sent, p_body: JSON.stringify({ text, mac: await signature(box, me.sent, text) }) });
+        await call("aio_put", { p_box: box, p_seq: saved.sent, p_body: JSON.stringify({ text, mac: await signature(box, saved.sent, text) }) });
         told = Date.now();
       } while (again);
     } finally { telling = false; }
   }
   async function hear() {
-    const box = `to:${me.n}`, found = await call("aio_get", { p_box: box, p_after: me.seen || 0 });
+    const box = `to:${me.n}`, found = await call("aio_get", { p_box: box, p_after: saved.seen || 0 });
     if (!found) return;
     const { text, mac } = JSON.parse(found.body);
-    if (await signature(box, found.seq, text) !== mac || found.seq <= (me.seen || 0)) throw new Error("signature");
-    const doc = await unseal(JSON.parse(text).sealed);
-    me.seen = found.seq; save();
+    if (await signature(box, found.seq, text) !== mac || found.seq <= (saved.seen || 0)) throw new Error("signature");
+    const doc = await unseal(me.k, fromBase64(JSON.parse(text).sealed));
+    saved.seen = found.seq; save();
     if (doc.state) { state = doc.state; stateAt = doc.at * 1000; }
     let answered = false;
     for (const [key, answer] of Object.entries(doc.answers)) {
@@ -568,8 +582,8 @@ window.remoteOffice = (() => {
     } catch { failed++; }
     running = false;
   }
-  setInterval(() => { if (!failed || Date.now() % 5 === 0) round(); }, 1000);
-  document.addEventListener("visibilitychange", () => { if (me && !refused) { told = 0; document.hidden ? tell().catch(() => {}) : round(); } });
+  setInterval(() => { if (idle()) leave(); else if (!failed || Date.now() % 5 === 0) round(); }, 1000);
+  document.addEventListener("visibilitychange", () => { if (idle()) leave(); else if (me && !refused) { told = 0; document.hidden ? tell().catch(() => {}) : round(); } });
 
   function request(path, body = {}) {
     // The same question is not asked twice while the first one is on its way.
@@ -591,50 +605,82 @@ window.remoteOffice = (() => {
     return new Blob(parts, { type });
   }
 
-  /* -- pairing -- */
-  function ask(why) {
-    const box = document.getElementById("pairing");
-    if (why) document.getElementById("pair-text").textContent = why;
-    box.hidden = false;
+  /* -- signing in and out -- */
+  const idle = () => !!me && Date.now() - touched > IDLE;
+  for (const what of ["pointerdown", "keydown"]) addEventListener(what, () => { if (!idle()) touched = Date.now(); }, true);
+  function leave() {
+    me = state = null;  // the page is loaded again, so that nothing of it stays on the screen
+    location.reload();
   }
+  async function enter(password) {
+    const raw = fromBase64(saved.p.replace(/-/g, "+").replace(/_/g, "/")), invitation = saved.p;
+    const base = await crypto.subtle.importKey("raw", bytes(password.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+    const key = hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: raw.subarray(0, 16), iterations: ROUNDS }, base, 256));
+    const head = bytes("aioffice invitation\n"), sealed = raw.subarray(48), whole = new Uint8Array(head.length + sealed.length);
+    whole.set(head); whole.set(sealed, head.length);
+    if (hex(await (await hmac(bytes(key), "SHA-256"))(whole)) !== hex(raw.slice(16, 48))) return false;
+    const found = await unseal(key, sealed);
+    if (invitation !== saved.p || !/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(found.u)) return false;
+    me = found; refused = false; told = 0; touched = begun = Date.now();
+    round();
+    return true;
+  }
+
+  /* -- pairing -- */
+  const byId = (name) => document.getElementById(name);
+  function ask(what, why) {  // "pair", "install" or "enter"
+    byId("pair-text").textContent = why;
+    byId("pair-form").hidden = what !== "pair"; byId("install").hidden = what !== "install"; byId("enter-form").hidden = what !== "enter";
+    byId("pairing").hidden = false;
+  }
+  const askPassword = () => { ask("enter", "Devam etmek için parolanızı yazın."); byId("password").focus(); };
   function pair(link) {
-    try {
-      const packed = link.split("#p=")[1].trim(), text = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
-      const found = JSON.parse(text);
-      if (!/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(found.u) || !found.t || !found.k || !found.n) return false;
-      if (!me || me.t !== found.t) { me = found; state = null; waiting.clear(); pictures.clear(); }
-      refused = false; told = 0; begun = Date.now(); save();
-      return true;
-    } catch { return false; }
+    const found = /#p=2\.([\w-]{100,4000})\s*$/.exec(link);
+    if (!found) return false;
+    if (!saved || saved.p !== found[1]) { me = state = null; saved = { p: found[1], sent: 0, seen: 0 }; waiting.clear(); pictures.clear(); save(); }
+    return true;
   }
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const apple = /iPad|iPhone/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const HOW = "Mac’teki AI OFFICE uygulamasında Bilgisayarlar bölümünü açın, “iPad veya telefon bağla” deyip çıkan kodu bu cihazın kamerasıyla okutun.";
   addEventListener("DOMContentLoaded", () => {
     document.documentElement.classList.add("remote");
-    const form = document.querySelector("#pairing form"), go = document.getElementById("pair-browser");
-    form.addEventListener("submit", (e) => {
+    byId("pair-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (pair(form.querySelector("input").value)) { document.getElementById("pairing").hidden = true; location.hash = "home"; round(); }
-      else document.getElementById("pair-text").textContent = "Bu bir bağlantı adresi değil. Mac’teki uygulamadan “Adresi kopyala” ile alın.";
+      if (pair(byId("pair-link").value)) askPassword();
+      else byId("pair-text").textContent = "Bu geçerli bir bağlantı adresi değil. Mac’teki uygulamadan “Adresi kopyala” ile alın.";
     });
+    byId("enter-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const field = byId("password"), button = byId("enter");
+      button.disabled = true; byId("pair-text").textContent = "Açılıyor…";
+      const right = await enter(field.value).catch(() => false);
+      button.disabled = false; field.value = "";
+      if (right) { field.blur(); byId("pairing").hidden = true; }
+      else { byId("pair-text").textContent = "Parola yanlış. Yeniden deneyin."; field.focus(); }
+    });
+    byId("forgot").addEventListener("click", () => ask("pair", `Parola hiçbir yerde saklanmaz. Yenisini belirlemek için cihazı yeniden bağlayın: ${HOW}`));
+    byId("leave").addEventListener("click", leave); byId("leave").hidden = false;
     const invited = location.hash.startsWith("#p=");
     // Replacing the address makes no event, and the panel waits for one to show its first page.
     const home = () => { history.replaceState(null, "", "#home"); dispatchEvent(new HashChangeEvent("hashchange")); };
-    if (invited && !(installed && me)) {
-      if (!pair(location.href)) { ask("Bağlantı adresi eksik. Mac’teki kodu yeniden okutun."); return; }
+    if (invited && !(installed && saved) && !pair(location.href)) {
+      home();
+      ask("pair", `Bu cihazın bağlantısı eski: artık parola gerekiyor. ${HOW} Ana ekrandaki eski simgeyi silip yenisini ekleyin.`);
+    } else if (!saved) {
+      ask("pair", (old ? "Güvenlik için artık parola gerekiyor, cihazı bir kez yeniden bağlayın. " : "Bu cihaz ofise bağlı değil. ") + HOW);
+    } else if (invited && apple && !installed) {
+      // The address keeps the encrypted invitation, so that the icon on the home screen carries it along.
+      ask("install", "Uygulama gibi açılması için ana ekrana ekleyin:");
+      byId("pair-browser").addEventListener("click", () => { home(); askPassword(); });
+    } else {
+      if (invited) home();
+      askPassword();
     }
-    if (!me) { ask(); return; }
-    if (invited && apple && !installed) {
-      // The address keeps the invitation, so that the icon on the home screen carries it along.
-      document.getElementById("install").hidden = false; form.hidden = true;
-      document.getElementById("pair-text").textContent = "Bağlandı. Uygulama gibi açılması için ana ekrana ekleyin:";
-      go.addEventListener("click", () => { document.getElementById("pairing").hidden = true; home(); });
-      ask();
-    } else if (invited) home();
-    round();
   });
 
   return {
+    enter, leave,
     async state() {
       if (!state) throw new Error(Date.now() - begun < 20000 ? "connecting" : "silent");
       return { state, at: stateAt };
@@ -690,7 +736,7 @@ function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === null || v === undefined || v === false) continue;
-    if (k === "onclick") node.addEventListener("click", v);
+    if (k === "onclick" || k === "onsubmit") node.addEventListener(k.slice(2), v);
     else if (k === "width") node.style.width = v + "%";
     else node.setAttribute(k, v === true ? "" : v);
   }
@@ -834,7 +880,7 @@ const LOOK = { RUNNING: "busy", ASSIGNED: "busy", COMPLETED: "good", FAILED: "cr
 const look = (t) => LOOK[t.status] || "wait";
 const DONE = ["COMPLETED", "FAILED", "CANCELLED"];
 const ACTIONS = {
-  "app.launch": "Uygulamayı aç", "app.quit": "Uygulamayı kapat", "picture.make": "Görsel üret", "film.make": "Film yap", "app.list": "Açık uygulamaları listele", "file.create": "Dosya oluştur",
+  "app.launch": "Uygulamayı aç", "app.quit": "Uygulamayı kapat", "picture.make": "Görsel üret", "film.make": "Film yap", "fusion.make": "Fusion'da çiz", "app.list": "Açık uygulamaları listele", "file.create": "Dosya oluştur",
   "command.run": "Komut çalıştır", "screen.capture": "Ekran görüntüsü al", "ai.run": "AI ile çalış",
   "gui.run": "Uygulamayı ekrandan kullan", "manager.plan": "İşi planla", "manager.report": "Raporu yaz",
   "personal.report": "Kişisel raporu hazırla", "job.prepare": "İş klasörünü hazırla",
@@ -846,7 +892,7 @@ const CHECKS = {
 const SKILLS = {
   terminal: "Terminal", files: "Dosya", apps: "Uygulama açma", screen: "Ekran görüntüsü", computer_use: "Ekran kullanma",
   gui: "Ekran kullanma", claude: "Claude", codex: "Codex", antigravity: "Antigravity", claude_code: "Claude", ai: "AI çalıştırma", media: "Video ve görsel", ffmpeg: "Video ve görsel",
-  ros2: "ROS 2", gazebo: "Gazebo", pictures: "Görsel üretme", film: "Video yapma", speech: "Seslendirme", cad: "3B tasarım", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
+  ros2: "ROS 2", gazebo: "Gazebo", pictures: "Görsel üretme", film: "Video yapma", speech: "Seslendirme", cad: "3B tasarım", fusion: "Fusion (bulutta)", fea: "Mukavemet analizi", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
 };
 const ROLES = {
   "AI Project Manager": "Proje yöneticisi", "AI Systems Engineer": "Sistem mühendisi", "AI System Administrator": "Sistem yöneticisi", "AI Quality Assurance Engineer": "Kalite denetçisi",
@@ -1337,16 +1383,24 @@ function machine(m) {
 }
 
 /* -- the tablet ---------------------------------------------------------------- */
-let invitation = null;  // only while it is shown; it holds the keys
+let invitation = null, choosing = false;  // the invitation only while it is shown
 function tablet(t) {
-  if (remote || !t.possible) return [];
+  if (remote) return [el("h2", {}, "Bu cihaz"), el("div", { class: "card" },
+    el("p", {}, "15 dakika dokunmazsanız kendiliğinden çıkış yapılır. Cihazı kaybederseniz Mac’teki uygulamadan “Bağlantıyı kes” deyin."),
+    el("div", { class: "actions left" }, el("button", { onclick: () => remote.leave() }, "Çıkış yap")))];
+  if (!t.possible) return [];
+  const show = (on) => { choosing = on; drawn.tablet = null; render(); if (on) $("new-password").focus(); };
   const invite = async (e) => {
-    const button = e.currentTarget;
+    e.preventDefault();
+    const [one, two] = [$("new-password").value, $("same-password").value], button = e.submitter;
+    if (one.length < 8) { toast("Parola en az 8 karakter olmalı."); return; }
+    if (one !== two) { toast("İki parola aynı değil."); return; }
     if (t.on && !await sure("Yeni bir cihaz bağlansın mı?", "Şu an bağlı olan cihazın bağlantısı kesilir. Aynı anda tek cihaz bağlı olabilir.", "Yeni cihaz bağla")) return;
     button.disabled = true;
-    try { invitation = await server.act("/api/tablet", { on: true }); } catch (x) { toast(`Olmadı: ${x.message}`); }
+    try { invitation = await server.act("/api/tablet", { on: true, password: one }); choosing = false; } catch (x) { toast(`Olmadı: ${x.message}`); }
     button.disabled = false; drawn.tablet = null; await load();
   };
+  const field = (id, label) => el("input", { id, type: "password", autocomplete: "new-password", placeholder: label, "aria-label": label });
   const off = async (e) => {
     const button = e.currentTarget;
     if (await sure("Cihazın bağlantısı kesilsin mi?", "Yeniden bağlamak için kodu tekrar okutmanız gerekir.", "Bağlantıyı kes")) act("/api/tablet", { on: false }, button, "Bağlantı kesildi.");
@@ -1355,11 +1409,15 @@ function tablet(t) {
     ? el("div", { class: "card" }, el("div", { class: "pairing" }, invitation.code ? el("img", { src: invitation.code, alt: "Bağlantı kodu" }) : null,
       el("div", { class: "txt" }, el("h3", {}, "Kodu iPad’in kamerasıyla okutun"),
         el("p", {}, "Çıkan bağlantıyı Safari’de açın, sonra Paylaş düğmesinden “Ana Ekrana Ekle” deyin."),
-        el("p", { class: "small muted" }, "Bu kod ofisinizin anahtarıdır. Kimseye göstermeyin, ekran görüntüsünü paylaşmayın."),
+        el("p", { class: "small muted" }, "Kod parolanız olmadan işe yaramaz, yine de kimseye göstermeyin. Parola hiçbir yerde saklanmaz; unutursanız cihazı yeniden bağlarsınız."),
         el("div", { class: "actions left" }, el("button", { class: "primary", onclick: () => { invitation = null; drawn.tablet = null; render(); } }, "Bitti"),
           el("button", { onclick: () => copy(invitation.address, "Kopyalandı. Yalnızca kendi cihazınızda açın.") }, "Adresi kopyala")))))
+    : choosing ? el("div", { class: "card" }, el("h3", {}, "Bir parola belirleyin"),
+      el("p", {}, "iPad’de paneli açarken sorulur. En az 8 karakter; kolay tahmin edilmeyen birkaç sözcük iyi olur."),
+      el("form", { class: "new-password", onsubmit: invite }, field("new-password", "Parola"), field("same-password", "Parola, bir daha"),
+        el("div", { class: "actions left" }, el("button", { class: "primary", type: "submit" }, "Kodu göster"), el("button", { type: "button", onclick: () => show(false) }, "Vazgeç"))))
     : el("div", { class: "card" }, el("p", {}, t.on ? "Bir cihaz bağlı. Paneli oradan da kullanabilirsiniz." : "Bu paneli iPad’inizde veya telefonunuzda da kullanın: iş verin, izleyin, sonuçları açın."),
-      el("div", { class: "actions left" }, el("button", { class: t.on ? null : "primary", onclick: invite }, t.on ? "Başka cihaz bağla" : "iPad veya telefon bağla"),
+      el("div", { class: "actions left" }, el("button", { class: t.on ? null : "primary", onclick: () => show(true) }, t.on ? "Başka cihaz bağla" : "iPad veya telefon bağla"),
         t.on ? el("button", { onclick: off }, "Bağlantıyı kes") : null))];
 }
 
