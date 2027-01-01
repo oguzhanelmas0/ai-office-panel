@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZcVcbGD3GneqUYrzz58cv1tLJA+CnzY0QXqyDqHeooc=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EHWSjgtzXacRh6KlHNBH/SJcITjj7uEiVUhC0tXRa1E=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1080,9 +1080,13 @@ const chips = (list, field) => list.map(([name, text]) => el("button", { type: "
 
 /* -- conversation -------------------------------------------------------------- */
 function rich(text) {
-  return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).map((part) =>
-    part.startsWith("**") && part.length > 4 ? el("b", {}, part.slice(2, -2))
-      : part.startsWith("`") && part.length > 2 ? el("code", {}, part.slice(1, -1)) : part);
+  // Sources of facts come as [name](address). The host is shown, since the name can say anything.
+  return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https:\/\/[^\s()"<>]+\))/).map((part) => {
+    const link = /^\[([^\]\n]+)\]\((https:\/\/([^\s()"<>/?#]+)[^\s()"<>]*)\)$/.exec(part);
+    if (link) return el("a", { href: link[2], target: "_blank", rel: "noreferrer noopener", title: link[2] }, `${link[1]} (${link[3]})`);
+    return part.startsWith("**") && part.length > 4 ? el("b", {}, ...rich(part.slice(2, -2)))
+      : part.startsWith("`") && part.length > 2 ? el("code", {}, part.slice(1, -1)) : part;
+  });
 }
 function message(m) {
   const [text, records] = m.text.split("\n--- Kayıtlar ---\n");
