@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GmcXrrrPfta9ZZGlcN91xseHkGKryxtTo9yl6Zbg968=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZcVcbGD3GneqUYrzz58cv1tLJA+CnzY0QXqyDqHeooc=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -423,6 +423,7 @@ nav a em { font-style: normal; }
 
     <section class="view page" id="v-files" hidden>
       <h1>Dosyalar</h1>
+      <div id="projects"></div>
       <div id="results"></div>
       <h2>Bütün dosyalar</h2>
       <input id="find" type="search" placeholder="Dosya veya görev adı ara" aria-label="Dosyalarda ara">
@@ -886,16 +887,16 @@ const ACTIONS = {
   "app.launch": "Uygulamayı aç", "app.quit": "Uygulamayı kapat", "picture.make": "Görsel üret", "film.make": "Film yap", "clip.make": "Hareketli klip üret", "motion.make": "Animasyonlu film çiz", "web.read": "İnternette oku", "web.act": "Sitede değişiklik yap", "session.tell": "Açık Claude oturumuna yaz", "fusion.make": "Fusion'da çiz", "app.list": "Açık uygulamaları listele", "file.create": "Dosya oluştur",
   "command.run": "Komut çalıştır", "screen.capture": "Ekran görüntüsü al", "ai.run": "AI ile çalış",
   "gui.run": "Uygulamayı ekrandan kullan", "manager.plan": "İşi planla", "manager.report": "Raporu yaz",
-  "personal.report": "Kişisel raporu hazırla", "job.prepare": "İş klasörünü hazırla",
+  "personal.report": "Kişisel raporu hazırla", "project.deliver": "Onaylanan değişikliği projenize işle", "project.publish": "GitHub'a gönder", "job.prepare": "İş klasörünü hazırla",
 };
 const CHECKS = {
   file: "Dosya yerinde mi", app_running: "Uygulama açık mı", output_contains: "Çıktı beklenen metni içeriyor mu",
-  output: "Çıktı var mı", file_contains: "Dosya beklenen metni içeriyor mu", tests: "Testler geçiyor mu", run: "Betik çalışıyor mu", sim: "Simülasyonda çalışıyor mu",
+  output: "Çıktı var mı", file_contains: "Dosya beklenen metni içeriyor mu", tests: "Testler geçiyor mu", run: "Betik çalışıyor mu", sim: "Simülasyonda çalışıyor mu", fea: "Yüke dayanıyor mu", assembly: "Parçalar birbirine uyuyor mu", review: "Başka AI'lar onayladı mı", change: "Değişiklik düzgün mü", page: "Sayfa tarayıcıda çalışıyor mu",
 };
 const SKILLS = {
   terminal: "Terminal", files: "Dosya", apps: "Uygulama açma", screen: "Ekran görüntüsü", computer_use: "Ekran kullanma",
   gui: "Ekran kullanma", claude: "Claude", codex: "Codex", antigravity: "Antigravity", claude_code: "Claude", ai: "AI çalıştırma", media: "Video ve görsel", ffmpeg: "Video ve görsel",
-  ros2: "ROS 2", gazebo: "Gazebo", pictures: "Görsel üretme", film: "Video yapma", motion: "Animasyonlu film", speech: "Seslendirme", cad: "3B tasarım", fusion: "Fusion (bulutta)", browser: "Chrome'da okuma", search: "İnternette arama", sessions: "Açık Claude'lara yazma", fea: "Mukavemet analizi", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
+  ros2: "ROS 2", gazebo: "Gazebo", pictures: "Görsel üretme", film: "Video yapma", motion: "Animasyonlu film", pages: "Sayfa deneme", github: "GitHub", progress: "Süren işi izleme", speech: "Seslendirme", cad: "3B tasarım", fusion: "Fusion (bulutta)", browser: "Chrome'da okuma", search: "İnternette arama", sessions: "Açık Claude'lara yazma", fea: "Mukavemet analizi", assembly: "Montaj ölçümü", jury: "İş denetleme", strong: "Güçlü model", commands: "Komutlar", cuda: "CUDA", ai_training: "Model eğitimi", tests: "Test",
 };
 const ROLES = {
   "AI Project Manager": "Proje yöneticisi", "AI Systems Engineer": "Sistem mühendisi", "AI System Administrator": "Sistem yöneticisi", "AI Quality Assurance Engineer": "Kalite denetçisi",
@@ -1064,7 +1065,7 @@ function attention(s) {
 }
 
 const IDEAS = {
-  "chips-home": [["Video yaptır", "Şu konuda kısa bir tanıtım videosu yap, Türkçe seslendirme olsun: "], ["Görsel üret", "Şunun görselini üret: "],
+  "chips-home": [["Projemi değiştir", "Şu projemde şunu değiştir: "], ["Video yaptır", "Şu konuda kısa bir tanıtım videosu yap, Türkçe seslendirme olsun: "], ["Görsel üret", "Şunun görselini üret: "],
     ["Kod yazdır", "“hesap” adlı yeni bir projede KDV hesaplayan küçük bir Python modülü yaz ve testlerini ekle."],
     ["Haftalık raporum", "Haftalık kişisel raporumu hazırla."],
     ["Hatırlatma kur", "Yarın 09:00’da bana şunu hatırlat: "],
@@ -1329,6 +1330,30 @@ function computer(d, here, busy, full) {
 const computers = (full) => ([list, here, live]) => list.length
   ? list.map((d) => computer(d, here, live.filter((t) => t.device === d.id), full))
   : empty("Henüz kayıtlı bilgisayar yok", "Ofisi ilk açtığınızda bu bilgisayar, bağlandıklarında diğerleri burada görünür.");
+/* The user's own projects, and those that the office has put on GitHub. */
+function begin(text) {
+  location.hash = "chat";
+  setTimeout(() => { const box = $("ask-chat"); box.value = text; grow(box); box.focus(); });
+}
+const mine = (s) => s.devices.flatMap((d) => d.capabilities.filter((c) => c.startsWith("project:")).map((c) => c.slice(8))
+  .map((name) => ({ name, device: d.id, online: d.online, change: d.capabilities.includes(`change:${name}`) })));
+function projects([own, repos]) {
+  if (!own.length && !repos.length) return [];
+  return [el("h2", {}, "Projelerim"), el("div", { class: "cards wide" },
+    own.map((p) => el("article", { class: "card" },
+      el("div", { class: "head-row left" }, pip(p.online ? "good" : "idle"), el("h3", {}, p.name),
+        el("span", { class: "muted small" }, p.online ? p.device : `${p.device} kapalı`)),
+      el("p", { class: "small" }, p.change ? "Değişiklik bir kopyada yapılır, AI’lar onaylayınca projenize tek kayıt olarak işlenir."
+        : "Ofis bu projeyi yalnızca okur."),
+      el("div", { class: "actions" },
+        p.change ? el("button", { class: "primary", onclick: () => begin(`${p.name} projemde şunu değiştir: `) }, "Değişiklik iste") : null,
+        el("button", { onclick: () => begin(`${p.name} projemin durumu ne, son değişiklikler neler?`) }, "Durumunu sor")))),
+    repos.map((p) => el("article", { class: "card" },
+      el("div", { class: "head-row left" }, pip("good"), el("h3", {}, p.name), el("span", { class: "muted small" }, "GitHub’da, gizli")),
+      el("div", { class: "actions" },
+        el("button", { class: "primary", onclick: () => begin(`“${p.name}” projesinde şunu değiştir ve GitHub’a gönder: `) }, "Değişiklik iste"),
+        el("a", { class: "button", href: `https://github.com/${p.address}`, target: "_blank", rel: "noreferrer" }, "GitHub’da aç")))))];
+}
 function results(list) {
   if (!list.length) return empty("Henüz sonuç sayfası yok", "Dosya üreten bir iş bitince resimleri, modelleri ve raporu tek sayfada burada açılır.");
   return [el("h2", {}, "Biten işler"), el("div", { class: "gallery" }, list.map((d) => el("article", {},
@@ -1479,6 +1504,7 @@ function render() {
   const seen = s.devices.map(({ health_at, ...d }) => ({ ...d, seen_at: d.online ? 0 : d.seen_at, health: health_at > now() - 300 ? d.health : null }));
   draw("devices", [seen, s.device, working], computers(true));
   draw("computers", [seen, s.device, working], computers(false));
+  draw("projects", [mine(s), s.repos || []], projects);
   draw("results", s.results, results);
   draw("machine", s.machine, machine);
   draw("tablet", s.tablet, tablet);
