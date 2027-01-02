@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EHWSjgtzXacRh6KlHNBH/SJcITjj7uEiVUhC0tXRa1E=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jYw3v8iZMpeRp73t+ntYdle+8mFY5KEXXmFB/L8phRU=' 'sha256-M+FcV7tMNgW3cybUpX3ppDLVWegFtfMWXij3JLr1p74='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -965,16 +965,23 @@ function requests(list) {
     r.current = { ...current, parts: null };  // a copy: the request may be its own current part
     r.finished = open.length ? null : Math.max(...all.map((t) => t.completed_at || 0));
   }
+  const newest = new Map(), words = (r) => r.kind === "manager.plan" ? r.title : r.id;
+  for (const r of [...roots].sort((a, b) => a.created_at - b.created_at)) {  // tries of one request
+    const before = newest.get(r.again_of) || newest.get(words(r));
+    if (before) before.retried = true;
+    for (const key of [r.again_of || r.id, words(r)]) newest.set(key, r);
+  }
   return roots;
 }
 function requestItem(r) {
   const c = r.current, own = c.id === r.id, done = r.finished !== null;
-  const under = done && c.status === "FAILED" ? `${own ? "" : `${c.title}: `}${reason(c.error) || "başarısız"}`
+  const under = done && c.status === "FAILED" && r.retried ? "Olmadı, yeniden denendi"
+    : done && c.status === "FAILED" ? `${own ? "" : `${c.title}: `}${reason(c.error) || "başarısız"}`
     : done ? [STATUS[c.status], r.work.length > 1 ? `${r.work.length} görev` : null, [...new Set(r.work.map((t) => t.device).filter(Boolean))].join(" ve ")].filter(Boolean).join(" · ")
     : own ? (r.kind === "manager.plan" && look(r) === "busy" ? "İş planlanıyor" : STATUS[r.status])
     : `${look(c) === "busy" ? "" : `${STATUS[c.status]}: `}${c.kind === "manager.report" ? "Rapor yazılıyor" : c.title}${c.device ? ` · ${c.device}` : ""}`;
   return el("button", { class: "item", onclick: () => openTask(r.id), "aria-label": `${r.title}, ${STATUS[c.status]}` },
-    pip(look(c)), el("div", { class: "txt" }, el("b", { class: "clip" }, r.title), el("span", { class: "clip" }, under),
+    pip(r.retried && c.status === "FAILED" ? "wait" : look(c)), el("div", { class: "txt" }, el("b", { class: "clip" }, r.title), el("span", { class: "clip" }, under),
       done || !r.work.length ? null : el("div", { class: "track", role: "progressbar", "aria-label": "İlerleme", "aria-valuemin": 0,
         "aria-valuemax": r.work.length, "aria-valuenow": r.ready }, el("i", { width: Math.max(4, 100 * r.ready / r.work.length) }))),
     el("div", { class: "end" }, done ? timed("ago", r.finished) : timed("since", r.started_at || r.created_at),
@@ -1049,7 +1056,7 @@ function attention(s) {
   for (const t of s.tasks.filter((x) => x.status === "WAITING_FOR_APPROVAL"))
     add("", "Onayınız gerekiyor", t.title, "İncele", () => openTask(t.id));
   const since = Math.max(now() - 43200, Number(localStorage.getItem("seen")) || 0);
-  const failed = s.requests.filter((r) => r.current.status === "FAILED" && r.finished > since);
+  const failed = s.requests.filter((r) => FILTERS.failed[1](r) && r.finished > since);
   const last = Math.max(...failed.map((r) => r.finished));
   if (failed.length === 1) add("critical", "Bir iş başarısız oldu", failed[0].title, "Nedenine bak", () => openTask(failed[0].id), last);
   else if (failed.length) add("critical", `${failed.length} iş başarısız oldu`, "Son 12 saat içinde", "Göster", () => { filter = "failed"; location.hash = "tasks"; render(); }, last);
@@ -1133,8 +1140,10 @@ for (const form of document.querySelectorAll(".ask")) {
 }
 
 /* -- tasks --------------------------------------------------------------------- */
-const FILTERS = { all: ["Hepsi", () => true], live: ["Sürenler", (r) => r.finished === null],
-  good: ["Tamamlananlar", (r) => r.finished !== null && r.current.status === "COMPLETED"], failed: ["Başarısızlar", (r) => r.current.status === "FAILED"] };
+// What the AIs of two computers write to each other is no work of the user: a list of its own.
+const FILTERS = { all: ["Hepsi", (r) => !r.team], live: ["Sürenler", (r) => !r.team && r.finished === null],
+  good: ["Tamamlananlar", (r) => !r.team && r.finished !== null && r.current.status === "COMPLETED"], failed: ["Başarısızlar", (r) => !r.team && r.current.status === "FAILED" && !r.retried],
+  team: ["Ekip mesajları", (r) => r.team] };
 function filters(s) {
   return Object.entries(FILTERS).map(([id, [name, test]]) => el("button", { "aria-pressed": String(filter === id),
     onclick: () => { filter = id; render(); } }, `${name} (${s.requests.filter(test).length})`));
@@ -1486,7 +1495,7 @@ function render() {
 
   draw("strip", [s.providers, shut, elsewhere(s), s.sessions.map((x) => [x.provider, x.pid, x.active, x.task])], () => s.providers.map((p) => worker(p, shut)));
   draw("attention", [s.tasks.map((t) => [t.id, t.status]), s.providers, s.machine.disk_free_gb, s.machine.data_online], () => attention(s));
-  const live = inOrder(s.requests), past = s.requests.filter((r) => r.finished !== null).sort((a, b) => b.finished - a.finished);
+  const live = inOrder(s.requests), past = s.requests.filter((r) => !r.team && r.finished !== null).sort((a, b) => b.finished - a.finished);
   draw("jobs", s.jobs, (list) => list.map(job));
   draw("now", live.slice(0, 6), (list) => list.length ? el("div", { class: "list" }, list.map(requestItem)) : empty("Süren iş yok", "Verdiğiniz işlerin ilerleyişi burada görünür."));
   draw("recent", past.slice(0, 5), (list) => list.length ? el("div", { class: "list" }, list.map(requestItem)) : empty("Henüz biten iş yok", "Sonuçlar burada toplanır."));
